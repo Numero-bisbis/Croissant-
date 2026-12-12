@@ -21,8 +21,8 @@ Everything is stored on the device (with a copy/restore backup in Réglages).
 | `push-worker/` | Small Cloudflare Worker that sends the daily reminder |
 
 ## Hosting
-`.github/workflows/pages.yml` publishes the app to GitHub Pages on every push to `main`
-(Settings › Pages › Source: **GitHub Actions**).
+`.github/workflows/pages.yml` copies the app to the `gh-pages` branch on every push to `main`; GitHub Pages serves it at https://numero-bisbis.github.io/Croissant-/
+(served from the `gh-pages` branch).
 
 ## Reminder service
 1. Create a free Cloudflare account and an API token with the **Edit Cloudflare Workers** template (add *Workers KV Storage: Edit*).
