@@ -1,0 +1,51 @@
+name: Deploy the reminder service
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["push-worker/**"]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Create the subscriptions store if needed
+        working-directory: push-worker
+        run: |
+          npm i -g wrangler@4
+          ID=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces?per_page=100" | jq -r '.result[] | select(.title=="croissant-subs") | .id' | head -1)
+          if [ -z "$ID" ]; then
+            ID=$(curl -s -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" -d '{"title":"croissant-subs"}' "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces" | jq -r '.result.id')
+          fi
+          test -n "$ID" && test "$ID" != "null"
+          sed -i "s/__KV_ID__/$ID/" wrangler.toml
+      - name: Deploy
+        working-directory: push-worker
+        run: |
+          PUB=$(grep -oE 'vapidPublic:"[A-Za-z0-9_-]+"' ../config.js | cut -d'"' -f2 || true)
+          HAS=$(wrangler secret list --name croissant-push 2>/dev/null | grep -c VAPID_PRIVATE_JWK || true)
+          if [ -z "$PUB" ] || [ "$HAS" = "0" ]; then
+            node -e "const c=require('crypto');const {publicKey,privateKey}=c.generateKeyPairSync('ec',{namedCurve:'P-256'});const j=privateKey.export({format:'jwk'});const p=publicKey.export({format:'jwk'});const b=s=>Buffer.from(s,'base64url');require('fs').writeFileSync('priv.json',JSON.stringify(j));process.stdout.write(Buffer.concat([Buffer.from([4]),b(p.x),b(p.y)]).toString('base64url'))" > pub.txt
+            PUB=$(cat pub.txt); NEWKEY=1
+          fi
+          wrangler deploy --var VAPID_PUBLIC:$PUB | tee deploy.log
+          if [ -n "$NEWKEY" ]; then wrangler secret put VAPID_PRIVATE_JWK < priv.json; rm -f priv.json; fi
+          echo "VAPID_PUBLIC=$PUB" >> $GITHUB_ENV
+          echo "PUSH_URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)" >> $GITHUB_ENV
+      - name: Point the app at the service
+        run: |
+          printf '/* Reminder service settings (written by the deploy workflow). */\nwindow.CROISSANT_CONFIG={pushApi:"%s",vapidPublic:"%s"};\n' "$PUSH_URL" "$VAPID_PUBLIC" > config.js
+          git config user.name "croissant-bot"; git config user.email "actions@users.noreply.github.com"
+          git add config.js
+          git diff --cached --quiet || (git commit -m "Connect the reminder service" && git push && gh workflow run pages.yml)
+        env:
+          GH_TOKEN: ${{ github.token }}

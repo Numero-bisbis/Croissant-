@@ -1,1 +1,32 @@
-# Croissant-
+# Croissant 🥐
+
+Ten minutes of French every morning, as an installable web app.
+
+- **Lecture du jour**: a short story, article or thought on music, food, fashion, culture, animals or home decor. Tap any word for its meaning and the sentence translation.
+- **Mes mots**: tapped words are saved in *À apprendre*; tick them to move them to *Acquis*.
+- **Jouer**: flip cards (swipe right = je sais) and a timed 4-choice speed round, from either list or both.
+- **Level** adapts with the *trop facile / parfait / trop difficile* rating.
+- **Chanson du jour**: a modern French pop song with the artist's photo, bio and a Spotify link.
+- **Daily reminder** at a chosen time (needs the reminder service below).
+
+Everything is stored on the device (with a copy/restore backup in Réglages).
+
+## Files
+| File | What it is |
+|---|---|
+| `index.html` | The whole app |
+| `content.js` | Reading library, common-word glossary, songs and artist bios. Add new readings to `PIECES`. |
+| `config.js` | Reminder service URL and public key (written automatically by the deploy workflow) |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Offline support, home-screen install, notifications |
+| `push-worker/` | Small Cloudflare Worker that sends the daily reminder |
+
+## Hosting
+`.github/workflows/pages.yml` publishes the app to GitHub Pages on every push to `main`
+(Settings › Pages › Source: **GitHub Actions**).
+
+## Reminder service
+1. Create a free Cloudflare account and an API token with the **Edit Cloudflare Workers** template (add *Workers KV Storage: Edit*).
+2. In GitHub: Settings › Secrets and variables › Actions, add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+3. Run the **Deploy the reminder service** workflow. It creates the storage, generates the notification keys, deploys the worker and updates `config.js`.
+
+On iPhone, notifications work once the app is added to the Home Screen (iOS 16.4+).
