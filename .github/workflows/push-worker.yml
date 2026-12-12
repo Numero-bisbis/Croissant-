@@ -43,7 +43,7 @@ jobs:
           git config user.name "croissant-bot"; git config user.email "actions@users.noreply.github.com"
           git add config.js
           git diff --cached --quiet || (git commit -m "Connect the reminder service" && git push)
-          mkdir /tmp/site && cp -r index.html content.js config.js sw.js manifest.webmanifest icons /tmp/site/ && touch /tmp/site/.nojekyll
+          mkdir /tmp/site && cp -r index.html i18n.js content.js content-it.js content-pt.js content-de.js config.js sw.js manifest.webmanifest icons /tmp/site/ && touch /tmp/site/.nojekyll
           cd /tmp/site && git init -q -b gh-pages && git add -A && git -c user.name=croissant-bot -c user.email=actions@users.noreply.github.com commit -qm "Publish with reminders" && git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" gh-pages
         env:
           GH_TOKEN: ${{ github.token }}

@@ -15,7 +15,9 @@ Everything is stored on the device (with a copy/restore backup in Réglages).
 | File | What it is |
 |---|---|
 | `index.html` | The whole app |
-| `content.js` | Reading library, common-word glossary, songs and artist bios. Add new readings to `PIECES`. |
+| `i18n.js` | Languages (French, Italian, Brazilian Portuguese, German): interface text, voices and settings. |
+| `content.js` | French reading library, common-word glossary, songs and artist bios. Add new readings to `PIECES`. |
+| `content-it.js`, `content-pt.js`, `content-de.js` | The same for Italian, Portuguese and German. |
 | `config.js` | Reminder service URL and public key (written automatically by the deploy workflow) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline support, home-screen install, notifications |
 | `push-worker/` | Small Cloudflare Worker that sends the daily reminder |
