@@ -1,7 +1,7 @@
 {
-  "name": "Croissant · Lecture du jour",
-  "short_name": "Croissant",
-  "description": "10 minutes de français chaque matin : une lecture, tes mots, une chanson.",
+  "name": "Coffee Lingo",
+  "short_name": "Coffee Lingo",
+  "description": "10 minutes of a new language each morning: a reading, your words, a song.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

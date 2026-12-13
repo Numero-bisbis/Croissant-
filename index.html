@@ -8,12 +8,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Croissant">
+<meta name="apple-mobile-web-app-title" content="Coffee Lingo">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<title>Croissant</title>
-<meta name="claude:search" content="Croissant is a mobile web app for learning French in about ten minutes a day. Each morning it serves a short story, article or thought on music, food, fashion, culture, animals or interior design; tapping a word shows its English meaning and saves it to a word list split into words to learn and words acquired, with a flip-card and speed quiz game. Readers rate each piece too easy or too hard so the level adapts, and each reading ends with a French pop song and singer bio. It looks like a modern iOS app with a gradient croissant icon, similar to a language-learning reader.">
+<title>Coffee Lingo</title>
+<meta name="claude:search" content="Coffee Lingo is a mobile web app for learning French in about ten minutes a day. Each morning it serves a short story, article or thought on music, food, fashion, culture, animals or interior design; tapping a word shows its English meaning and saves it to a word list split into words to learn and words acquired, with a flip-card and speed quiz game. Readers rate each piece too easy or too hard so the level adapts, and each reading ends with a French pop song and singer bio. It looks like a modern iOS app with a gradient croissant icon, similar to a language-learning reader.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -242,8 +242,8 @@ details.bio .en{color:var(--sub);font-size:14px}
 .qo:disabled:not(.right):not(.wrong){opacity:.45}
 .qo.wrong{background:color-mix(in srgb,var(--bad) 12%,transparent);animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.pts{position:absolute;top:30%;left:50%;transform:translateX(-50%);font:800 28px var(--display);color:var(--good);pointer-events:none;animation:rise .8s forwards;white-space:nowrap}
-@keyframes rise{to{transform:translate(-50%,-50px);opacity:0}}
+.qo .gain{flex:none;font:700 14px var(--display);color:#fff;background:var(--good);border-radius:999px;padding:3px 9px;white-space:nowrap;font-variant-numeric:tabular-nums;animation:gainIn .3s cubic-bezier(.3,.7,.4,1.4)}
+@keyframes gainIn{from{opacity:0;transform:scale(.6)}}
 .res{text-align:center;max-width:440px;width:100%;margin:auto;overflow:auto;padding-top:10px}
 .ring{width:170px;height:170px;margin:0 auto 6px;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -294,7 +294,7 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:0;background:var(-
 <body>
 
 <section id="v-today" class="view">
-  <div class="hdr"><span id="appIcon"></span><span class="brand">Croissant</span><button class="langchip" id="langBtn"></button><span class="sp"></span><button class="iconbtn" id="setBtn" data-ta="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
+  <div class="hdr"><span id="appIcon"></span><span class="brand">Coffee Lingo</span><button class="langchip" id="langBtn"></button><span class="sp"></span><button class="iconbtn" id="setBtn" data-ta="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
   <div id="installBanner"></div>
   <p class="date" id="todayDate"></p>
   <h1 class="lt" id="hello"></h1>
@@ -390,7 +390,7 @@ function shape(){const th=[0,31,61,90,116],w=[34,29,23,17,11],h=[50,42,33,25,17]
  return out}
 function glyph(fill,shade=true){const id="m"+(++uidc);const S=shape();
  return `<radialGradient id="${id}s" gradientUnits="userSpaceOnUse" cx="60" cy="84" r="44"><stop offset=".3" stop-color="#B4500A" stop-opacity=".55"/><stop offset=".75" stop-color="#B4500A" stop-opacity="0"/></radialGradient><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><g stroke="#000" stroke-width="2.6" stroke-linejoin="round" fill="#fff">${S.map(s=>s.rect).join("")}</g></mask><g mask="url(#${id})"><rect width="120" height="120" fill="${fill}"/>${shade?`<rect width="120" height="120" fill="url(#${id}s)"/>`:""}</g>`}
-const appIcon=w=>{const g="ig"+(++uidc),c="ic"+uidc;return `<svg viewBox="0 0 120 120" width="${w}" height="${w}" role="img" aria-label="Croissant"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B3A67"/><stop offset="1" stop-color="#111a33"/></linearGradient><linearGradient id="${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD37A"/><stop offset="1" stop-color="#FF9A3C"/></linearGradient></defs><rect width="120" height="120" rx="27" fill="url(#${g})"/>${glyph(`url(#${c})`)}</svg>`};
+const appIcon=w=>{const g="ig"+(++uidc),c="ic"+uidc;return `<svg viewBox="0 0 120 120" width="${w}" height="${w}" role="img" aria-label="Coffee Lingo"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B3A67"/><stop offset="1" stop-color="#111a33"/></linearGradient><linearGradient id="${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD37A"/><stop offset="1" stop-color="#FF9A3C"/></linearGradient></defs><rect width="120" height="120" rx="27" fill="url(#${g})"/>${glyph(`url(#${c})`)}</svg>`};
 const mark=(w,fill="#fff")=>`<svg viewBox="0 12 120 96" width="${w}" aria-hidden="true">${glyph(fill,false)}</svg>`;
 const brandMark=w=>{const g="bm"+(++uidc);return `<svg viewBox="0 12 120 96" width="${w}" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC94D"/><stop offset="1" stop-color="#FF6B2C"/></linearGradient></defs>${glyph(`url(#${g})`)}</svg>`};
 const ICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -440,10 +440,29 @@ function frVoices(){try{const all=speechSynthesis.getVoices().filter(v=>VPRE.tes
 function pickVoice(){const vs=frVoices();frVoice=(S.voice&&vs.find(v=>v.name===S.voice))||vs[0]||null}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 function synthSpeak(text,onEnd){try{const ss=window.speechSynthesis;if(!ss)return false;ss.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=LANG.loc;if(frVoice)u.voice=frVoice;u.rate=S.rate||.88;u.pitch=1;if(onEnd)u.onend=u.onerror=onEnd;ss.speak(u);return true}catch(e){return false}}
-async function speak(text){if(TTS){try{await TTS.speak(text,{language:LANG_CODE});return}catch(e){if(e&&e.code==="not_granted")TTS=null;else return}}if(!synthSpeak(text))toast(T.audioNA)}
+/* Human voice: clips recorded ahead of time with a neural voice (tools/make-voices.py), served from audio/<voice>/.
+   clipKey must match tools/audio-list.js. Anything without a clip falls back to the device voice. */
+const cyrb53=(str,seed=0)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
+const clipKey=t=>cyrb53(String(t).normalize("NFC").replace(/\s+/g," ").trim()).toString(36);
+let CLIPS=null;const AU=new Audio();AU.preload="auto";
+if(LANG.nv)fetch("audio/"+LANG.nv+"/have.txt").then(r=>r.ok?r.text():"").then(t=>{if(t&&!/^\s*</.test(t))CLIPS=new Set(t.split(/\s+/).filter(Boolean))}).catch(()=>{});
+const useHuman=()=>S.vsrc!=="device";
+const hasClip=t=>!!(CLIPS&&useHuman()&&CLIPS.has(clipKey(t)));
+function playClip(text,onEnd){if(!hasClip(text))return false;
+  try{speechSynthesis.cancel()}catch(e){}
+  AU.onended=AU.onerror=null;AU.pause();AU.src="audio/"+LANG.nv+"/"+clipKey(text)+".mp3";AU.playbackRate=(S.rate||.88)/.88;AU.defaultPlaybackRate=AU.playbackRate;
+  let fell=false;const fb=()=>{if(fell)return;fell=true;AU.onended=AU.onerror=null;if(!synthSpeak(text,onEnd)&&onEnd)onEnd()};
+  AU.onended=()=>{AU.onended=AU.onerror=null;if(onEnd)onEnd()};AU.onerror=fb;
+  const pr=AU.play();if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name==="AbortError")return;fb()});return true}
+function stopAudio(){AU.onended=AU.onerror=null;try{AU.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function say(text,onEnd){return playClip(text,onEnd)||synthSpeak(text,onEnd)}
+async function speak(text){if(TTS&&!hasClip(text)){try{await TTS.speak(text,{language:LANG_CODE});return}catch(e){if(e&&e.code==="not_granted")TTS=null;else return}}if(!say(text))toast(T.audioNA)}
 function setListen(){const b=$("#listenBtn");b.innerHTML=reading?'<svg width="14" height="14" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg>'+T.stop:ISPK.replace('width="20" height="20"','width="17" height="17"')+T.listen}
-function stopReading(){if(reading){try{TTS?TTS.stop():speechSynthesis.cancel()}catch(e){}reading=false}}
+function stopReading(){if(reading){try{if(TTS)TTS.stop()}catch(e){}stopAudio();reading=false}}
 async function listenAll(){if(!cur)return;if(reading){stopReading();setListen();return}
+  const sents=cur.p.paras.flat().map(s=>s[0]);
+  if(CLIPS&&useHuman()&&sents.some(hasClip)){reading=true;setListen();let i=0;const next=()=>{if(!reading)return;if(i>=sents.length){reading=false;setListen();return}const t=sents[i++];if(!say(t,next))next()};next();return}
   const lines=cur.p.paras.map(pp=>pp.map(s=>s[0]).join(" "));
   if(TTS){reading=true;setListen();try{await TTS.speak(lines.map(text=>({text,language:LANG_CODE})))}catch(e){if(e&&e.code==="not_granted")TTS=null}reading=false;setListen();if(TTS)return}
   if(synthSpeak(lines.join(" "),()=>{reading=false;setListen()})){reading=true;setListen()}else toast(T.audioNA)}
@@ -700,9 +719,9 @@ function speedAnswer(o){if(G.locked)return;G.locked=true;cancelAnimationFrame(G.
   const k=G.deck[G.i],v=S.vocab[k],ok=o===G.answer,el=performance.now()-G.t0;if(v)speak(v.w);
   for(const b of document.querySelectorAll(".qo")){if(b.dataset.o===G.answer)b.classList.add("right");else if(b.dataset.o===o)b.classList.add("wrong");b.disabled=true}
   if(ok){G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);const pts=Math.round((100+(G.limit?Math.max(0,G.limit-el)/G.limit*100:0))*Math.min(3,1+(G.combo-1)*.25));G.score+=pts;v.ok=(v.ok||0)+1;G.right.push(k);
-    const f=document.createElement("div");f.className="pts";f.textContent="+"+pts+(G.combo>1?"  ×"+G.combo:"");$(".stage").appendChild(f);buzz(12)}
+    const rb=document.querySelector(".qo.right");if(rb){const f=document.createElement("span");f.className="gain";f.textContent="+"+pts+(G.combo>1?" ×"+G.combo:"");rb.insertBefore(f,rb.querySelector(".ic"))}buzz(12)}
   else{G.combo=0;v.miss=(v.miss||0)+1;G.wrong.push(k);buzz([10,40,10])}
-  v.t=Date.now();save();pushWord(k);const c=$("#combo");if(c)c.textContent=G.score+" pts";
+  v.t=Date.now();save();pushWord(k);const c=$("#combo");if(c){c.textContent=G.score+" pts";if(ok){c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop")}}
   setTimeout(()=>{if(!G)return;G.i++;drawGame()},ok?650:1300)}
 function bindSwipe(fc){let x0=null,dx=0,moved=false;
   fc.addEventListener("pointerdown",e=>{x0=e.clientX;dx=0;moved=false;try{fc.setPointerCapture(e.pointerId)}catch(err){}fc.style.transition="none"});
@@ -740,20 +759,24 @@ function openSettings(){
    ${PUSH_API?"":`<p class="note">${T.pushSoon}</p>`}
    ${isIOS()&&!isStandalone()?`<p class="note">${T.iosNote}</p>`:""}
    <h3 style="margin-top:26px;font-size:19px">${T.voiceT}</h3>
-   ${TTS?`<p class="note" style="margin-top:0">${T.claudeVoice}</p>`:voiceField()}
+   <div id="voiceBox">${TTS&&!LANG.nv?`<p class="note" style="margin-top:0">${T.claudeVoice}</p>`:voiceField()}</div>
    <h3 style="margin-top:26px;font-size:19px">${T.backup}</h3>
    <p class="note" style="margin-top:0">${T.backupNote}</p>
    <div class="srow" style="margin-top:10px"><button class="btn sm" id="expBtn">${T.copyBackup}</button><button class="btn sm" id="impShow">${T.restore}</button></div>
    <div id="impBox" hidden style="margin-top:12px"><textarea id="impTxt" placeholder="${T.pasteHere}"></textarea><button class="btn sm pri" id="impBtn" style="margin-top:8px">${T.restore}</button></div>`)}
 
-function voiceField(){const vs=frVoices();if(!vs.length)return`<p class="note" style="margin-top:0">${T.noVoice}</p>`;
+function voiceSrc(){if(!LANG.nv)return"";return`<div class="field"><span><b>${T.vsrcL}</b></span><span class="seg sm" id="vsSeg">${[["human",T.vsrcHuman],["device",T.vsrcDevice]].map(([v,l])=>`<button data-vsrc="${v}" aria-pressed="${(S.vsrc||"human")===v}">${l}</button>`).join("")}</span></div>${useHuman()?`<p class="note" style="margin-top:4px">${T.humanNote}</p>`:""}`}
+function voiceField(){const vs=frVoices();const top=voiceSrc();const rate=`<div class="field"><span><b>${T.speedL}</b></span><span class="seg sm" id="rSeg">${[[.8,T.slow],[.88,T.soft],[1,T.normal]].map(([r,l])=>`<button data-rate="${r}" aria-pressed="${(S.rate||.88)===r}">${l}</button>`).join("")}</span></div>`;
+  const test=`<div class="srow" style="margin-top:10px"><button class="btn sm" id="vTest">${ISPK.replace('width="20" height="20"','width="16" height="16"')} ${T.testVoice}</button></div>`;
+  if(LANG.nv&&useHuman())return top+rate+test;
+  if(!vs.length)return top+`<p class="note" style="margin-top:0">${T.noVoice}</p>`;
   const cur=frVoice?frVoice.name:"";const nm=v=>v.name.replace(/\s*\([^()]*\([^()]*\)\)/,"").replace(/\s*\((French|Français|Italian|Italiano|Portuguese|Português|German|Deutsch)[^)]*\)/i,"").replace(/\(Enhanced\)|\(Premium\)/i,"(premium)").replace(/^Microsoft\s+/,"").replace(/\s+Online\s*\(Natural\)/i," ("+T.natural+")");
-  return `<div class="field"><span><b>${T.voiceLabel}</b></span><select id="vSel" aria-label="${T.voiceLabel}">${vs.slice(0,12).map(v=>`<option value="${esc(v.name)}"${v.name===cur?" selected":""}>${esc(nm(v))}</option>`).join("")}</select></div>
+  return top+`<div class="field"><span><b>${T.voiceLabel}</b></span><select id="vSel" aria-label="${T.voiceLabel}">${vs.slice(0,12).map(v=>`<option value="${esc(v.name)}"${v.name===cur?" selected":""}>${esc(nm(v))}</option>`).join("")}</select></div>
    <div class="field"><span><b>${T.speedL}</b></span><span class="seg sm" id="rSeg">${[[.8,T.slow],[.88,T.soft],[1,T.normal]].map(([r,l])=>`<button data-rate="${r}" aria-pressed="${(S.rate||.88)===r}">${l}</button>`).join("")}</span></div>
    <div class="srow" style="margin-top:10px"><button class="btn sm" id="vTest">${ISPK.replace('width="20" height="20"','width="16" height="16"')} ${T.testVoice}</button></div>
    ${isIOS()&&!vs.some(v=>/premium|enhanced|amélior/i.test(v.name))?`<p class="note">${T.iosVoiceTip(LANG.premium)}</p>`:""}`}
 function switchLang(c){if(!LANGS[c]||c===LANG_CODE){closeSheet();return}stopReading();try{localStorage.setItem("croissant.lang",c);sessionStorage.setItem("croissant.switched","1")}catch(e){}location.reload()}
-function applyStatic(){document.documentElement.lang=LANG_CODE;document.title="Croissant · "+T.readingOfDay;
+function applyStatic(){document.documentElement.lang=LANG_CODE;document.title="Coffee Lingo · "+T.readingOfDay;
   for(const el of document.querySelectorAll("[data-t]"))el.textContent=T[el.dataset.t];
   for(const el of document.querySelectorAll("[data-tp]"))el.placeholder=T[el.dataset.tp];
   for(const el of document.querySelectorAll("[data-ta]"))el.setAttribute("aria-label",T[el.dataset.ta]);
@@ -779,14 +802,15 @@ $("#readBody").addEventListener("click",e=>{
   const r=e.target.closest("#rate button");if(r){rate(r.dataset.r);return}});
 $("#scrim").addEventListener("click",closeSheet);
 $("#sheet").addEventListener("click",async e=>{
-  const say=e.target.closest("[data-say]");if(say){speak(say.dataset.say);return}
+  const sayB=e.target.closest("[data-say]");if(sayB){speak(sayB.dataset.say);return}
   const sv=e.target.closest("[data-save]");if(sv&&sheetCtx){saveWord(sheetCtx.k,sheetCtx.en,sheetCtx.ctx);$("#srow").innerHTML=readerActions(sheetCtx.k);return}
   const un=e.target.closest("[data-unsave]");if(un){const k=un.dataset.unsave,prev=Object.assign({},S.vocab[k]);removeWord(k);toast(T.removedWord,()=>{const r=Object.assign({},prev,{t:Date.now()});delete r.del;S.vocab[k]=r;save();pushWord(k);refreshSaved();renderAll()});if(!$("#v-read").hidden)$("#srow").innerHTML=readerActions(k);else{closeSheet();renderAll()}return}
   const mv=e.target.closest("[data-move]");if(mv){const k=mv.dataset.move,v=S.vocab[k];setStatus(k,v.st==="known"?"learn":"known");toast(v.st==="known"?T.movedKnown:T.movedLearn);closeSheet();renderAll();return}
   const adj=e.target.closest("[data-adj]");if(adj){S.level=clamp(S.level+Number(adj.dataset.adj),1,5);S.profT=Date.now();const h=S.history[today()];if(h)h.base=null;save();pushProfile();openSettings();renderToday();return}
   const lg=e.target.closest("[data-lang]");if(lg){switchLang(lg.dataset.lang);return}
-  if(e.target.closest("#vTest")){synthSpeak(T.testPhrase);return}
-  const rb=e.target.closest("[data-rate]");if(rb){S.rate=Number(rb.dataset.rate);save();$("#rSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===rb));synthSpeak(T.ratePhrase);return}
+  if(e.target.closest("#vTest")){say(T.testPhrase);return}
+  const vsb=e.target.closest("[data-vsrc]");if(vsb){S.vsrc=vsb.dataset.vsrc;save();const box=$("#voiceBox");if(box){box.innerHTML=voiceField();say(T.voicePhrase)}return}
+  const rb=e.target.closest("[data-rate]");if(rb){S.rate=Number(rb.dataset.rate);save();$("#rSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===rb));say(T.ratePhrase);return}
   if(e.target.closest("#nSw")){const sw=$("#nSw"),want=sw.getAttribute("aria-checked")!=="true";sw.setAttribute("aria-checked",want);const ok=await enableNotif(want);if(!ok)sw.setAttribute("aria-checked",String(!!S.notif.on));return}
   if(e.target.closest("#expBtn")){const data=JSON.stringify({croissant:2,level:S.level,history:S.history,vocab:S.vocab,best:S.best});try{await navigator.clipboard.writeText(data);toast(T.backupCopied)}catch(err){$("#impBox").hidden=false;$("#impTxt").value=data;$("#impTxt").select();toast(T.copyBelow)}return}
   if(e.target.closest("#impShow")){$("#impBox").hidden=false;return}
