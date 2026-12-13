@@ -388,7 +388,7 @@ const dayNum=k=>{const[y,m,d]=k.split("-").map(Number);return Math.round(Date.UT
 const fromKey=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'");
-const fmtDay=k=>{const t=today();if(k===t)return T.today;if(k===addDays(t,-1))return T.yesterday;return new Intl.DateTimeFormat(LANG.loc,{weekday:"long",day:"numeric",month:"long"}).format(fromKey(k))};
+const fmtDay=k=>{const t=today();if(k===t)return T.today;if(k===addDays(t,-1))return T.yesterday;return new Intl.DateTimeFormat(UI_LOC,{weekday:"long",day:"numeric",month:"long"}).format(fromKey(k))};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 let uidc=0;
@@ -545,7 +545,7 @@ function streak(){let n=0;const d=new Date();if(!(S.history[dkey(d)]||{}).done)d
 /* ---------- today ---------- */
 function renderToday(){
   const t=today(),h=new Date().getHours();
-  $("#todayDate").textContent=new Intl.DateTimeFormat(LANG.loc,{weekday:"long",day:"numeric",month:"long"}).format(new Date());
+  $("#todayDate").textContent=new Intl.DateTimeFormat(UI_LOC,{weekday:"long",day:"numeric",month:"long"}).format(new Date());
   $("#hello").textContent=h<5||h>=18?T.evening:T.hello;
   $("#installBanner").innerHTML=(!isStandalone()&&!S.bannerOff&&!C)?`<div class="banner">${appIcon(40)}<span><b>${T.installT}</b>${isIOS()?T.installIOS:T.installOther}</span><button class="iconbtn x" id="bannerX" aria-label="${T.close}"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`:"";
   const p=pieceFor(t)||(SAMPLE?null:fromBundled(pickBundled(t)));
@@ -557,7 +557,7 @@ function renderToday(){
    <p>≈ ${p?minutesFor(p):8} min · ${T.level} ${LEVELS[p?p.level:S.level]}</p>
    ${done?`<span class="done"><span style="width:20px;height:20px;display:inline-grid">${ICK}</span>${T.doneToday}</span>`:""}
    <button class="btn go" id="startBtn">${done?T.reread:T.start}</button>`;
-  const days=[0,1,2,3,4,5,6].map(i=>new Intl.DateTimeFormat(LANG.loc,{weekday:"narrow"}).format(new Date(2024,0,1+i)).toUpperCase()),dow=(new Date().getDay()+6)%7;
+  const days=[0,1,2,3,4,5,6].map(i=>new Intl.DateTimeFormat(UI_LOC,{weekday:"narrow"}).format(new Date(2024,0,1+i)).toUpperCase()),dow=(new Date().getDay()+6)%7;
   const week=days.map((l,i)=>{const k=addDays(t,i-dow);const on=(S.history[k]||{}).done;return`<div class="d${on?" on":""}${k===t?" today":""}"><span class="dot">${on?`<span style="width:16px;height:16px;display:inline-grid">${ICK}</span>`:""}</span>${l}</div>`}).join("");
   const st=streak(),nl=vocabList("learn").length,nk=vocabList("known").length;
   $("#weekCard").innerHTML=`<div class="week">${week}</div><div class="kpis"><div class="kpi"><b>${st}</b><span>${T.streak(st)}</span></div><div class="kpi"><b>${nl}</b><span>${T.toLearn}</span></div><div class="kpi"><b>${nk}</b><span>${T.knownL}</span></div></div>`;
@@ -768,6 +768,7 @@ function openTopics(){S.topicsAsked=true;save();openSheet(`<div class="onb"><div
 function openSettings(){
   openSheet(`<h3>${T.settings}</h3>
    <div class="field col"><span><b>${T.language}</b><br><span class="sub" style="font-size:14px">${T.languageSub}</span></span><div class="langs" id="langPick">${Object.entries(LANGS).map(([c,l])=>`<button data-lang="${c}" aria-pressed="${c===LANG_CODE}"><span class="fl">${l.flag}</span>${l.name}</button>`).join("")}</div></div>
+   <div class="field col"><span><b>${T.uiLang}</b><br><span class="sub" style="font-size:14px">${T.uiLangSub}</span></span><span class="seg sm" id="uiSeg" style="margin-top:10px;align-self:flex-start"><button data-ui="target" aria-pressed="${UI_MODE!=="en"}">${LANG.flag} ${LANG.name}</button><button data-ui="en" aria-pressed="${UI_MODE==="en"}">🇬🇧 ${T.uiEnglish}</button></span></div>
    <div class="field"><span><b>${T.level}</b><br><span class="sub" style="font-size:14px">${LEVELS[S.level]}</span></span><span style="display:flex;gap:8px"><button class="iconbtn" data-adj="-1" aria-label="${T.easier}">−</button><button class="iconbtn" data-adj="1" aria-label="${T.harder}">+</button></span></div>
    <div class="field col"><span><b>${T.topicsL}</b><br><span class="sub" style="font-size:14px">${T.topicsLSub}</span></span>${topicGrid()}</div>
    <div class="field"><span><b>${T.reminder}</b><br><span class="sub" style="font-size:14px">${T.reminderSub}</span></span><button class="switch" id="nSw" role="switch" aria-checked="${!!S.notif.on}" aria-label="${T.reminder}"></button></div>
@@ -825,6 +826,7 @@ $("#sheet").addEventListener("click",async e=>{
   const adj=e.target.closest("[data-adj]");if(adj){S.level=clamp(S.level+Number(adj.dataset.adj),1,5);S.profT=Date.now();const h=S.history[today()];if(h)h.base=null;save();pushProfile();openSettings();renderToday();return}
   const tp=e.target.closest("[data-topic]");if(tp){toggleTopic(tp);return}
   if(e.target.closest("#topicsGo")){if(!S.topics)S.topics=TKEYS.slice();save();closeSheet();if(tab==="today")renderToday();return}
+  const ub=e.target.closest("[data-ui]");if(ub){if(ub.dataset.ui!==UI_MODE){try{localStorage.setItem("croissant.ui",ub.dataset.ui==="en"?"en":"target");sessionStorage.setItem("croissant.reopen","settings")}catch(err){}location.reload()}return}
   const lg=e.target.closest("[data-lang]");if(lg){switchLang(lg.dataset.lang);return}
   if(e.target.closest("#vTest")){say(T.testPhrase);return}
   const vsb=e.target.closest("[data-vsrc]");if(vsb){S.vsrc=vsb.dataset.vsrc;save();const box=$("#voiceBox");if(box){box.innerHTML=voiceField();say(T.voicePhrase)}return}
@@ -860,6 +862,7 @@ if("serviceWorker"in navigator&&location.protocol==="https:"&&!C){navigator.serv
 if(location.hash==="#words")setTab("words");else if(location.hash==="#play")setTab("play");else renderToday();
 if(!S.topics&&!S.topicsAsked&&!Object.keys(S.history).length&&!Object.keys(S.vocab).length)setTimeout(openTopics,350);
 writeNotifCache();
+try{if(sessionStorage.getItem("croissant.reopen")){sessionStorage.removeItem("croissant.reopen");setTimeout(openSettings,250)}}catch(e){}
 try{if(sessionStorage.getItem("croissant.switched")){sessionStorage.removeItem("croissant.switched");setTimeout(()=>toast(T.switched(LANG.name)),300)}}catch(e){}
 }
 </script>
