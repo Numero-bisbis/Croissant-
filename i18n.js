@@ -25,6 +25,7 @@ var pl=function(n,one,many){return n>1?many:one};
 
 var UI={
 fr:{
+ uiLang:"Langue de l'app",uiLangSub:"Menus et boutons en anglais ou en français",uiEnglish:"English",
  both:"Les deux",timer:"Chrono",timerSub:"Temps pour répondre au défi rapide",noTimer:"Sans",
  settings:"Réglages",hello:"Bonjour",evening:"Bonsoir",today:"Aujourd'hui",yesterday:"Hier",yourWeek:"Ta semaine",yourLevel:"Ton niveau",past:"Lectures précédentes",
  myWords:"Mes mots",learn:"À apprendre",known:"Acquis",search:"Rechercher",play:"Jouer",tabWords:"Mots",
@@ -61,7 +62,7 @@ fr:{
  pushSoon:"Les rappels seront actifs dès que le service de notifications sera branché.",iosNote:"Sur iPhone, les notifications marchent quand Coffee Lingo est installé : Partager › Sur l'écran d'accueil.",
  voiceT:"Voix",claudeVoice:"La voix naturelle de Claude lit tes textes.",noVoice:"Aucune voix française sur cet appareil.",voiceLabel:"Voix de lecture",speedL:"Vitesse",slow:"Lente",soft:"Douce",normal:"Normale",testVoice:"Écouter un essai",natural:"naturelle",
  iosVoiceTip:function(v){return"Pour une voix encore plus douce sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix › Français, puis télécharge « "+v+" ». Elle apparaîtra ici."},
- vsrcL:"Type",vsrcHuman:"Humaine",vsrcDevice:"De l'appareil",humanNote:"La voix humaine lit chaque mot et chaque phrase des lectures. La première écoute demande une connexion.",testPhrase:"Bonjour ! Prête pour ta lecture du jour ? On commence doucement, avec un café.",ratePhrase:"Voilà, c'est parfait.",voicePhrase:"Bonjour, c'est ma voix.",
+ vsrcL:"Type",vsrcHuman:"Humaine",vsrcDevice:"De l'appareil",humanNote:"La voix humaine lit chaque mot et chaque phrase des lectures. La première écoute demande une connexion.",topicsT:"Tu aimes lire sur quoi ?",topicsSub:"Choisis tes sujets préférés. Tes lectures du jour suivront tes choix.",topicsGo:"C'est parti",topicsL:"Sujets",topicsLSub:"Les lectures suivent ces sujets",testPhrase:"Bonjour ! Prête pour ta lecture du jour ? On commence doucement, avec un café.",ratePhrase:"Voilà, c'est parfait.",voicePhrase:"Bonjour, c'est ma voix.",
  backup:"Sauvegarde",backupNote:"Tes mots restent sur ce téléphone. Copie une sauvegarde pour les garder ou les mettre sur un autre appareil.",copyBackup:"Copier ma sauvegarde",restore:"Restaurer",pasteHere:"Colle ta sauvegarde ici",
  notAvailable:"Ce texte n'est plus disponible",removedWord:"Mot retiré",backupCopied:"Sauvegarde copiée",copyBelow:"Copie le texte ci-dessous",restored:"Sauvegarde restaurée",invalidBackup:"Sauvegarde invalide",
  installT:"Installe Coffee Lingo",installIOS:"Touche Partager, puis « Sur l'écran d'accueil ».",installOther:"Ajoute l'app à ton écran d'accueil depuis le menu du navigateur.",
@@ -80,6 +81,7 @@ fr:{
  fallback:["la maison","manger","beau","le matin","un ami","chanter","vite","la rue","heureux","la fenêtre","lire","la mer"]
 },
 it:{
+ uiLang:"Lingua dell'app",uiLangSub:"Menu e pulsanti in inglese o in italiano",uiEnglish:"English",
  both:"Tutte e due",timer:"Cronometro",timerSub:"Tempo per rispondere nella sfida veloce",noTimer:"No",
  settings:"Impostazioni",hello:"Buongiorno",evening:"Buonasera",today:"Oggi",yesterday:"Ieri",yourWeek:"La tua settimana",yourLevel:"Il tuo livello",past:"Letture precedenti",
  myWords:"Le mie parole",learn:"Da imparare",known:"Imparate",search:"Cerca",play:"Gioca",tabWords:"Parole",
@@ -116,7 +118,7 @@ it:{
  pushSoon:"I promemoria saranno attivi appena il servizio di notifiche sarà collegato.",iosNote:"Su iPhone le notifiche funzionano quando Coffee Lingo è installato: Condividi › Aggiungi alla schermata Home.",
  voiceT:"Voce",claudeVoice:"La voce naturale di Claude legge i tuoi testi.",noVoice:"Nessuna voce italiana su questo dispositivo.",voiceLabel:"Voce di lettura",speedL:"Velocità",slow:"Lenta",soft:"Dolce",normal:"Normale",testVoice:"Ascolta una prova",natural:"naturale",
  iosVoiceTip:function(v){return"Per una voce ancora più dolce su iPhone: Impostazioni › Accessibilità › Contenuto letto › Voci › Italiano, poi scarica «"+v+"». Apparirà qui."},
- vsrcL:"Tipo",vsrcHuman:"Umana",vsrcDevice:"Del telefono",humanNote:"La voce umana legge ogni parola e ogni frase delle letture. Il primo ascolto richiede la connessione.",testPhrase:"Buongiorno! Pronta per la lettura di oggi? Cominciamo con calma, con un caffè.",ratePhrase:"Ecco, perfetto.",voicePhrase:"Ciao, questa è la mia voce.",
+ vsrcL:"Tipo",vsrcHuman:"Umana",vsrcDevice:"Del telefono",humanNote:"La voce umana legge ogni parola e ogni frase delle letture. Il primo ascolto richiede la connessione.",topicsT:"Di cosa ti piace leggere?",topicsSub:"Scegli i tuoi argomenti preferiti. Le letture del giorno seguiranno le tue scelte.",topicsGo:"Cominciamo",topicsL:"Argomenti",topicsLSub:"Le letture seguono questi argomenti",testPhrase:"Buongiorno! Pronta per la lettura di oggi? Cominciamo con calma, con un caffè.",ratePhrase:"Ecco, perfetto.",voicePhrase:"Ciao, questa è la mia voce.",
  backup:"Backup",backupNote:"Le tue parole restano su questo telefono. Copia un backup per conservarle o spostarle su un altro dispositivo.",copyBackup:"Copia il mio backup",restore:"Ripristina",pasteHere:"Incolla qui il tuo backup",
  notAvailable:"Questo testo non è più disponibile",removedWord:"Parola tolta",backupCopied:"Backup copiato",copyBelow:"Copia il testo qui sotto",restored:"Backup ripristinato",invalidBackup:"Backup non valido",
  installT:"Installa Coffee Lingo",installIOS:"Tocca Condividi, poi «Aggiungi alla schermata Home».",installOther:"Aggiungi l'app alla schermata Home dal menu del browser.",
@@ -135,6 +137,7 @@ it:{
  fallback:["la casa","mangiare","bello","la mattina","un amico","cantare","presto","la strada","felice","la finestra","leggere","il mare"]
 },
 pt:{
+ uiLang:"Idioma do app",uiLangSub:"Menus e botões em inglês ou em português",uiEnglish:"English",
  both:"As duas",timer:"Cronômetro",timerSub:"Tempo para responder no desafio rápido",noTimer:"Sem",
  settings:"Ajustes",hello:"Bom dia",evening:"Boa noite",today:"Hoje",yesterday:"Ontem",yourWeek:"Sua semana",yourLevel:"Seu nível",past:"Leituras anteriores",
  myWords:"Minhas palavras",learn:"Para aprender",known:"Aprendidas",search:"Buscar",play:"Jogar",tabWords:"Palavras",
@@ -171,7 +174,7 @@ pt:{
  pushSoon:"Os lembretes vão funcionar assim que o serviço de notificações estiver ligado.",iosNote:"No iPhone, as notificações funcionam quando o Coffee Lingo está instalado: Compartilhar › Adicionar à Tela de Início.",
  voiceT:"Voz",claudeVoice:"A voz natural do Claude lê seus textos.",noVoice:"Nenhuma voz em português neste aparelho.",voiceLabel:"Voz de leitura",speedL:"Velocidade",slow:"Lenta",soft:"Suave",normal:"Normal",testVoice:"Ouvir um teste",natural:"natural",
  iosVoiceTip:function(v){return"Para uma voz ainda mais suave no iPhone: Ajustes › Acessibilidade › Conteúdo Falado › Vozes › Português, e baixe “"+v+"”. Ela vai aparecer aqui."},
- vsrcL:"Tipo",vsrcHuman:"Humana",vsrcDevice:"Do aparelho",humanNote:"A voz humana lê cada palavra e cada frase das leituras. A primeira vez precisa de internet.",testPhrase:"Bom dia! Pronta para a leitura de hoje? Vamos começar com calma, com um cafezinho.",ratePhrase:"Pronto, perfeito.",voicePhrase:"Oi, esta é a minha voz.",
+ vsrcL:"Tipo",vsrcHuman:"Humana",vsrcDevice:"Do aparelho",humanNote:"A voz humana lê cada palavra e cada frase das leituras. A primeira vez precisa de internet.",topicsT:"Sobre o que você gosta de ler?",topicsSub:"Escolha seus temas favoritos. As leituras do dia vão seguir suas escolhas.",topicsGo:"Vamos lá",topicsL:"Temas",topicsLSub:"As leituras seguem esses temas",testPhrase:"Bom dia! Pronta para a leitura de hoje? Vamos começar com calma, com um cafezinho.",ratePhrase:"Pronto, perfeito.",voicePhrase:"Oi, esta é a minha voz.",
  backup:"Backup",backupNote:"Suas palavras ficam neste celular. Copie um backup para guardá-las ou passá-las para outro aparelho.",copyBackup:"Copiar meu backup",restore:"Restaurar",pasteHere:"Cole seu backup aqui",
  notAvailable:"Este texto não está mais disponível",removedWord:"Palavra removida",backupCopied:"Backup copiado",copyBelow:"Copie o texto abaixo",restored:"Backup restaurado",invalidBackup:"Backup inválido",
  installT:"Instale o Coffee Lingo",installIOS:"Toque em Compartilhar e depois em “Adicionar à Tela de Início”.",installOther:"Adicione o app à tela inicial pelo menu do navegador.",
@@ -190,6 +193,7 @@ pt:{
  fallback:["a casa","comer","bonito","a manhã","um amigo","cantar","rápido","a rua","feliz","a janela","ler","o mar"]
 },
 de:{
+ uiLang:"App-Sprache",uiLangSub:"Menüs und Tasten auf Englisch oder auf Deutsch",uiEnglish:"English",
  both:"Beide",timer:"Timer",timerSub:"Zeit zum Antworten im Blitz-Quiz",noTimer:"Aus",
  settings:"Einstellungen",hello:"Guten Morgen",evening:"Guten Abend",today:"Heute",yesterday:"Gestern",yourWeek:"Deine Woche",yourLevel:"Dein Niveau",past:"Frühere Texte",
  myWords:"Meine Wörter",learn:"Zum Lernen",known:"Gelernt",search:"Suchen",play:"Spielen",tabWords:"Wörter",
@@ -226,7 +230,7 @@ de:{
  pushSoon:"Die Erinnerungen funktionieren, sobald der Mitteilungsdienst verbunden ist.",iosNote:"Auf dem iPhone funktionieren Mitteilungen, wenn Coffee Lingo installiert ist: Teilen › Zum Home-Bildschirm.",
  voiceT:"Stimme",claudeVoice:"Die natürliche Stimme von Claude liest deine Texte.",noVoice:"Keine deutsche Stimme auf diesem Gerät.",voiceLabel:"Lesestimme",speedL:"Tempo",slow:"Langsam",soft:"Sanft",normal:"Normal",testVoice:"Probe anhören",natural:"natürlich",
  iosVoiceTip:function(v){return"Für eine noch sanftere Stimme auf dem iPhone: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch, dann „"+v+"“ laden. Sie erscheint dann hier."},
- vsrcL:"Art",vsrcHuman:"Menschlich",vsrcDevice:"Vom Gerät",humanNote:"Die menschliche Stimme liest jedes Wort und jeden Satz der Texte. Beim ersten Anhören brauchst du Internet.",testPhrase:"Guten Morgen! Bereit für deinen Text des Tages? Wir fangen ganz entspannt an, mit einem Kaffee.",ratePhrase:"So, perfekt.",voicePhrase:"Hallo, das ist meine Stimme.",
+ vsrcL:"Art",vsrcHuman:"Menschlich",vsrcDevice:"Vom Gerät",humanNote:"Die menschliche Stimme liest jedes Wort und jeden Satz der Texte. Beim ersten Anhören brauchst du Internet.",topicsT:"Worüber liest du gern?",topicsSub:"Wähle deine Lieblingsthemen. Deine Tagestexte richten sich danach.",topicsGo:"Los geht's",topicsL:"Themen",topicsLSub:"Die Texte folgen diesen Themen",testPhrase:"Guten Morgen! Bereit für deinen Text des Tages? Wir fangen ganz entspannt an, mit einem Kaffee.",ratePhrase:"So, perfekt.",voicePhrase:"Hallo, das ist meine Stimme.",
  backup:"Sicherung",backupNote:"Deine Wörter bleiben auf diesem Handy. Kopiere eine Sicherung, um sie aufzubewahren oder auf ein anderes Gerät zu bringen.",copyBackup:"Sicherung kopieren",restore:"Wiederherstellen",pasteHere:"Füge deine Sicherung hier ein",
  notAvailable:"Dieser Text ist nicht mehr verfügbar",removedWord:"Wort entfernt",backupCopied:"Sicherung kopiert",copyBelow:"Kopiere den Text unten",restored:"Sicherung wiederhergestellt",invalidBackup:"Ungültige Sicherung",
  installT:"Installiere Coffee Lingo",installIOS:"Tippe auf Teilen und dann auf „Zum Home-Bildschirm“.",installOther:"Füge die App über das Browsermenü zum Startbildschirm hinzu.",
@@ -245,6 +249,7 @@ de:{
  fallback:["das Haus","essen","schön","der Morgen","ein Freund","singen","schnell","die Straße","glücklich","das Fenster","lesen","das Meer"]
 },
 fi:{
+ uiLang:"Sovelluksen kieli",uiLangSub:"Valikot ja painikkeet englanniksi tai suomeksi",uiEnglish:"English",
  both:"Molemmat",timer:"Ajastin",timerSub:"Vastausaika pikahaasteessa",noTimer:"Ei",
  settings:"Asetukset",hello:"Huomenta",evening:"Hyvää iltaa",today:"Tänään",yesterday:"Eilen",yourWeek:"Viikkosi",yourLevel:"Tasosi",past:"Aiemmat tekstit",
  myWords:"Sanani",learn:"Opittavat",known:"Opitut",search:"Hae",play:"Pelaa",tabWords:"Sanat",
@@ -281,7 +286,7 @@ fi:{
  pushSoon:"Muistutukset toimivat heti, kun ilmoituspalvelu on kytketty.",iosNote:"iPhonessa ilmoitukset toimivat, kun Coffee Lingo on asennettu: Jaa › Lisää Koti-valikkoon.",
  voiceT:"Ääni",claudeVoice:"Clauden luonnollinen ääni lukee tekstisi.",noVoice:"Laitteessa ei ole suomenkielistä ääntä.",voiceLabel:"Lukuääni",speedL:"Nopeus",slow:"Hidas",soft:"Pehmeä",normal:"Normaali",testVoice:"Kuuntele näyte",natural:"luonnollinen",
  iosVoiceTip:function(v){return"Vielä pehmeämpi ääni iPhonessa: Asetukset › Käyttöapu › Puhuttu sisältö › Äänet › Suomi, ja lataa ”"+v+"”. Se näkyy sitten täällä."},
- vsrcL:"Tyyppi",vsrcHuman:"Ihmisääni",vsrcDevice:"Laitteen",humanNote:"Ihmisääni lukee jokaisen tekstien sanan ja lauseen. Ensimmäinen kuuntelu vaatii verkkoyhteyden.",testPhrase:"Huomenta! Valmiina päivän tekstiin? Aloitetaan rauhassa, kahvin kanssa.",ratePhrase:"Noin, täydellistä.",voicePhrase:"Hei, tämä on minun ääneni.",
+ vsrcL:"Tyyppi",vsrcHuman:"Ihmisääni",vsrcDevice:"Laitteen",humanNote:"Ihmisääni lukee jokaisen tekstien sanan ja lauseen. Ensimmäinen kuuntelu vaatii verkkoyhteyden.",topicsT:"Mistä tykkäät lukea?",topicsSub:"Valitse lempiaiheesi. Päivän tekstit seuraavat valintojasi.",topicsGo:"Aloitetaan",topicsL:"Aiheet",topicsLSub:"Tekstit seuraavat näitä aiheita",testPhrase:"Huomenta! Valmiina päivän tekstiin? Aloitetaan rauhassa, kahvin kanssa.",ratePhrase:"Noin, täydellistä.",voicePhrase:"Hei, tämä on minun ääneni.",
  backup:"Varmuuskopio",backupNote:"Sanasi pysyvät tässä puhelimessa. Kopioi varmuuskopio säilyttääksesi ne tai siirtääksesi ne toiseen laitteeseen.",copyBackup:"Kopioi varmuuskopio",restore:"Palauta",pasteHere:"Liitä varmuuskopio tähän",
  notAvailable:"Tämä teksti ei ole enää saatavilla",removedWord:"Sana poistettu",backupCopied:"Varmuuskopio kopioitu",copyBelow:"Kopioi alla oleva teksti",restored:"Varmuuskopio palautettu",invalidBackup:"Virheellinen varmuuskopio",
  installT:"Asenna Coffee Lingo",installIOS:"Napauta Jaa ja sitten ”Lisää Koti-valikkoon”.",installOther:"Lisää sovellus aloitusnäytölle selaimen valikosta.",
@@ -300,6 +305,7 @@ fi:{
  fallback:["talo","syödä","kaunis","aamu","ystävä","laulaa","nopeasti","katu","onnellinen","ikkuna","lukea","meri"]
 },
 da:{
+ uiLang:"Appens sprog",uiLangSub:"Menuer og knapper på engelsk eller dansk",uiEnglish:"English",
  both:"Begge",timer:"Timer",timerSub:"Tid til at svare i lynquizzen",noTimer:"Fra",
  settings:"Indstillinger",hello:"Godmorgen",evening:"God aften",today:"I dag",yesterday:"I går",yourWeek:"Din uge",yourLevel:"Dit niveau",past:"Tidligere tekster",
  myWords:"Mine ord",learn:"At lære",known:"Lært",search:"Søg",play:"Spil",tabWords:"Ord",
@@ -336,7 +342,7 @@ da:{
  pushSoon:"Påmindelserne virker, så snart notifikationstjenesten er koblet til.",iosNote:"På iPhone virker notifikationer, når Coffee Lingo er installeret: Del › Føj til hjemmeskærm.",
  voiceT:"Stemme",claudeVoice:"Claudes naturlige stemme læser dine tekster.",noVoice:"Ingen dansk stemme på denne enhed.",voiceLabel:"Læsestemme",speedL:"Tempo",slow:"Langsom",soft:"Blød",normal:"Normal",testVoice:"Lyt til en prøve",natural:"naturlig",
  iosVoiceTip:function(v){return"For en endnu blødere stemme på iPhone: Indstillinger › Tilgængelighed › Oplæst indhold › Stemmer › Dansk, og hent „"+v+"“. Den dukker så op her."},
- vsrcL:"Type",vsrcHuman:"Menneskelig",vsrcDevice:"Enhedens",humanNote:"Den menneskelige stemme læser hvert ord og hver sætning i teksterne. Første gang kræver internet.",testPhrase:"Godmorgen! Klar til dagens tekst? Vi starter stille og roligt med en kop kaffe.",ratePhrase:"Sådan, perfekt.",voicePhrase:"Hej, det her er min stemme.",
+ vsrcL:"Type",vsrcHuman:"Menneskelig",vsrcDevice:"Enhedens",humanNote:"Den menneskelige stemme læser hvert ord og hver sætning i teksterne. Første gang kræver internet.",topicsT:"Hvad kan du lide at læse om?",topicsSub:"Vælg dine yndlingsemner. Dagens tekster følger dine valg.",topicsGo:"Kom i gang",topicsL:"Emner",topicsLSub:"Teksterne følger disse emner",testPhrase:"Godmorgen! Klar til dagens tekst? Vi starter stille og roligt med en kop kaffe.",ratePhrase:"Sådan, perfekt.",voicePhrase:"Hej, det her er min stemme.",
  backup:"Sikkerhedskopi",backupNote:"Dine ord bliver på denne telefon. Kopiér en sikkerhedskopi for at gemme dem eller flytte dem til en anden enhed.",copyBackup:"Kopiér sikkerhedskopi",restore:"Gendan",pasteHere:"Indsæt din sikkerhedskopi her",
  notAvailable:"Denne tekst er ikke længere tilgængelig",removedWord:"Ord fjernet",backupCopied:"Sikkerhedskopi kopieret",copyBelow:"Kopiér teksten nedenfor",restored:"Sikkerhedskopi gendannet",invalidBackup:"Ugyldig sikkerhedskopi",
  installT:"Installer Coffee Lingo",installIOS:"Tryk på Del og derefter „Føj til hjemmeskærm“.",installOther:"Føj appen til din hjemmeskærm fra browserens menu.",
@@ -354,4 +360,65 @@ da:{
   interior:["Idéer til et hyggeligt hjem 🛋️","Dansk design at opdage i morges 🪴","Dagens tekst handler om hjem og lys 🕯️"]},
  fallback:["huset","at spise","smuk","morgenen","en ven","at synge","hurtigt","gaden","glad","vinduet","at læse","havet"]
 }};
+
+/* English interface (Settings › App language). Spoken phrases and quiz distractor words stay in the learning language. */
+function UI_EN(L){var n=L.en;return{
+ both:"Both",timer:"Timer",timerSub:"Time to answer in the speed quiz",noTimer:"Off",
+ settings:"Settings",hello:"Good morning",evening:"Good evening",today:"Today",yesterday:"Yesterday",yourWeek:"Your week",yourLevel:"Your level",past:"Past readings",
+ myWords:"My words",learn:"To learn",known:"Learned",search:"Search",play:"Play",tabWords:"Words",
+ flash:"Flashcards",flashSub:"Flip the card, swipe right if you know it",speed:"Speed quiz",speedSub:"4 choices, timer and combos",
+ gameSettings:"Game settings",wordsOpt:"Words",wordsOptSub:"Which list to practise",dir:"Direction",cards:"Cards",all:"All",go:"Let's go",
+ undo:"Undo",audioNA:"Audio isn't available here",stop:"Stop",listen:"Listen",
+ themes:{music:"Music",food:"Food",fashion:"Fashion",culture:"Culture",animals:"Animals",interior:"Interiors"},
+ kinds:{histoire:"Story",article:"Article","pensée":"Thought of the day"},
+ reading:"Reading",readingOfDay:"Reading of the day",heroGen:"A reading written for you this morning",level:"Level",
+ doneToday:"Read today. See you tomorrow!",reread:"Read again",start:"Start reading",
+ streak:function(k){return pl(k,"day in a row","days in a row")},toLearn:"to learn",knownL:"learned",
+ reviseT:"Practise your words",reviseS:function(k){return k+" to learn · a 2-minute game"},
+ levelNote:"Your level adjusts every day based on your rating. You can also change it in Settings.",
+ rl:{easy:"Too easy",right:"Just right",hard:"Too hard"},readL:"Read",started:"Started",
+ archiveEmpty:"Your readings will show up here, day after day.",
+ genTitle:"Your reading is on its way…",genSub:function(t,l){return"A text about "+t.toLowerCase()+", written for your level ("+l+")."},skipGen:"Read a ready-made text",
+ hint:"Tap any word to translate it, with the whole sentence. It's added to your “To learn” words.",
+ grammarT:"Today's structure",quizT:"Did you get it?",howWas:"How was it?",rateDefault:"Your rating sets tomorrow's difficulty.",
+ songT:"Song of the day",about:function(a){return"About "+a},spotify:"Listen on Spotify",bye:"Have a lovely day, see you tomorrow morning.",
+ rateMsg:{easy:function(l){return"Got it! The next text will be a little harder ("+l+")."},right:function(l){return"Great, we'll keep this level ("+l+")."},hard:function(l){return"Got it! The next text will be a little easier ("+l+")."}},
+ notInGloss:"Not in this text's glossary.",translating:"Translating…",theSentence:"The sentence",inKnown:"In “Learned”",inLearn:"In “To learn”",
+ remove:"Remove",addWords:"Add to my words",transNA:"Translation unavailable. The sentence is translated below.",
+ learnHead:"Words to practise",knownHead:"Learned words",recent:"Recent",
+ emptyLearn:"Tap words while you read and they land here. Tick them off once you know them.",emptyKnown:"Tick a word in “To learn” to move it here.",noMatch:"No matching words.",
+ unmark:"Back to To learn",markKnown:"Mark as learned",movedKnown:"Moved to “Learned”",movedLearn:"Back in “To learn”",
+ seenIn:function(t,k){return"Seen in “"+t+"” · "+k+" "+pl(k,"right answer","right answers")+" in games"},
+ needSpeed:"The speed quiz needs at least 4 words. Tap words in your readings!",needAny:"No words in this list yet. Tap words in your readings!",
+ cardsFrom:function(c,k){return c+" "+pl(c,"card","cards")+" from "+k+" "+pl(k,"word","words")+"."},bestFlash:"Best streak (flashcards)",bestSpeed:"High score (speed quiz)",
+ quit:"Quit",close:"Close",streakX:"Streak ×",stampOk:"GOT IT",stampNo:"AGAIN",tapFlip:"Tap to flip",again:"Again",iKnow:"I know it",
+ res:["Amazing!","Very good!","Nice work!","Keep going, you're getting there!"],nWords:function(k){return k+" "+pl(k,"word","words")},points:"points",bestStreak:"best streak ×",newRecord:"new record!",
+ toReview:"To review",moveN:function(k){return"Move "+k+" known "+pl(k,"word","words")+" to “Learned”"},replay:"Play again",finish:"Finish",
+ movedN:function(k){return k+" "+pl(k,"word","words")+" moved to “Learned”"},
+ easier:"Easier",harder:"Harder",reminder:"Daily reminder",reminderSub:"A notification for your daily reading",reminderTime:"Reminder time",
+ pushSoon:"Reminders will work as soon as the notification service is connected.",iosNote:"On iPhone, notifications work once Coffee Lingo is installed: Share › Add to Home Screen.",
+ voiceT:"Voice",claudeVoice:"Claude's natural voice reads your texts.",noVoice:"No "+n+" voice on this device.",voiceLabel:"Reading voice",speedL:"Speed",slow:"Slow",soft:"Gentle",normal:"Normal",testVoice:"Play a sample",natural:"natural",
+ iosVoiceTip:function(v){return"For an even softer voice on iPhone: Settings › Accessibility › Spoken Content › Voices › "+n+", then download “"+v+"”. It will show up here."},
+ vsrcL:"Type",vsrcHuman:"Human",vsrcDevice:"Device",humanNote:"The human voice reads every word and sentence in the readings. The first listen needs an internet connection.",
+ topicsT:"What do you like to read about?",topicsSub:"Pick your favourite topics. Your daily readings will follow them.",topicsGo:"Let's go",topicsL:"Topics",topicsLSub:"Readings follow these topics",
+ backup:"Backup",backupNote:"Your words stay on this phone. Copy a backup to keep them or move them to another device.",copyBackup:"Copy my backup",restore:"Restore",pasteHere:"Paste your backup here",
+ notAvailable:"This text is no longer available",removedWord:"Word removed",backupCopied:"Backup copied",copyBelow:"Copy the text below",restored:"Backup restored",invalidBackup:"Invalid backup",
+ installT:"Install Coffee Lingo",installIOS:"Tap Share, then “Add to Home Screen”.",installOther:"Add the app to your home screen from the browser menu.",
+ notifSoon:"Reminders are coming very soon",installFirst:"Install the app on your home screen first",notifNA:"Notifications aren't available here",notifDenied:"Notifications are blocked in settings",
+ reminderAt:function(t){return"Reminder every day at "+t},notifFail:"Couldn't turn on reminders",
+ teaserTitle:function(t){return"Your reading of the day: "+t},quote:function(t){return"“"+t+"”"},
+ doneTitle:"Well done, reading finished ✓",doneBody:"Fancy practising your words? A 2-minute game is waiting.",
+ language:"Language",languageSub:"Choose the language you're learning. Your words and level are kept for each language.",switched:function(a){return"Let's go in "+a+"!"},
+ uiLang:"App language",uiLangSub:"Menus and buttons in English or in "+n,uiEnglish:"English",
+ hooks:{
+  animals:["A little animal mystery is waiting for you this morning 🐾","An animal story to start the day 🐾","What is a cat really thinking? Find out today 🐱"],
+  food:["Something smells good! Today's reading is about food 🥐","A kitchen secret is waiting with your coffee ☕","A tasty little story for this morning 🍓"],
+  music:["Headphones on: a music story and the song of the day 🎶","Which voice is everyone singing along to? Find out this morning 🎤","Music! 5 minutes of reading, then a song 🎵"],
+  fashion:["A style classic in 5 minutes ✨","A fashion icon to discover this morning 👗","Today's reading is all about style 👠"],
+  culture:["A little "+n+" secret is waiting for you this morning","A tradition to discover with your coffee ☕","What surprise is in today's reading? 🌍"],
+  interior:["Ideas for a lovelier home 🛋️","A design style to discover this morning 🪴","Today's reading is about home and light 🕯️"]}
+}}
+var UI_MODE=(function(){try{return localStorage.getItem("croissant.ui")==="en"?"en":"target"}catch(e){return"target"}})();
+var UI_LOC=UI_MODE==="en"?"en-GB":LANG.loc;
 var T=UI[LANG_CODE];
+if(UI_MODE==="en")T=Object.assign({},T,UI_EN(LANG));
