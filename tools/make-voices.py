@@ -2,7 +2,8 @@
 Usage: python3 tools/make-voices.py LIST.json OUT_DIR [--max N]
 LIST.json comes from tools/audio-list.js. Clips go to OUT_DIR/<voice>/<key>.mp3 and
 OUT_DIR/<voice>/have.txt lists the clips that exist, which the app reads.
-Only missing clips are recorded. Exits 3 when clips are still missing (stopped at --max, or some failed), so it can be run again."""
+Only missing clips are recorded. Exits 3 when clips are still missing (stopped at --max, or some failed), so it can be run again.
+Exits 4 when the service kept refusing requests (40 failures in a row)."""
 import asyncio, json, os, shutil, subprocess, sys
 import edge_tts
 
@@ -26,29 +27,31 @@ def main():
                 todo.append((v["voice"], d, key, text))
     left = max(0, len(todo) - mx); todo = todo[:mx]
     print(f"recording {len(todo)} clips, {left} more after this run", flush=True)
-    done = [0]; failed = [0]
+    done = [0]; failed = [0]; streak = [0]
 
     async def one(sem, voice, d, key, text):
         async with sem:
             tmp = os.path.join(d, key + ".tmp.mp3"); dst = os.path.join(d, key + ".mp3")
-            for attempt in range(5):
+            if streak[0] >= 40:  # service is refusing us; stop and let a later run continue
+                return
+            for attempt in range(3):
                 try:
                     await asyncio.wait_for(edge_tts.Communicate(text, voice, rate=RATE).save(tmp), 45)
                     if os.path.getsize(tmp) < 500: raise RuntimeError("empty clip")
                     break
                 except Exception as e:
-                    if attempt == 4:
-                        failed[0] += 1; print("failed:", voice, text[:40], e, flush=True)
+                    if attempt == 2:
+                        failed[0] += 1; streak[0] += 1; print("failed:", voice, text[:40], e, flush=True)
                         if os.path.exists(tmp): os.remove(tmp)
                         return
-                    await asyncio.sleep(2 * (attempt + 1) ** 2)
+                    await asyncio.sleep(3 * (attempt + 1))
             if ff:  # smaller files without the padding, same quality for speech
                 r = subprocess.run([ff, "-v", "error", "-y", "-i", tmp, "-af", TRIM, "-ac", "1", "-b:a", "32k", dst])
                 if r.returncode == 0: os.remove(tmp)
                 else: os.replace(tmp, dst)
             else:
                 os.replace(tmp, dst)
-            done[0] += 1
+            done[0] += 1; streak[0] = 0
             if done[0] % 250 == 0: print(f"{done[0]}/{len(todo)}", flush=True)
 
     async def run():
@@ -60,6 +63,7 @@ def main():
         keys = sorted(f[:-4] for f in os.listdir(d) if f.endswith(".mp3") and not f.endswith(".tmp.mp3"))
         open(os.path.join(d, "have.txt"), "w").write("\n".join(keys))
     print(f"recorded {done[0]}, failed {failed[0]}", flush=True)
+    if streak[0] >= 40: sys.exit(4)
     sys.exit(3 if left or failed[0] else 0)
 
 main()

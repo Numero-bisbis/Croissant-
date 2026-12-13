@@ -1,0 +1,42 @@
+name: Record voice clips
+# Records a neural-voice clip for every sentence and tappable word that has none yet
+# (tools/audio-list.js + tools/make-voices.py) and adds them to gh-pages/audio.
+# Runs separately from publishing, so app updates never wait for it.
+on:
+  push:
+    branches: [main]
+    paths: ["content*.js", "i18n.js", "tools/**", ".github/workflows/voices.yml"]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: voices
+  cancel-in-progress: false
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record missing clips in batches
+        run: |
+          pip install -q edge-tts
+          node tools/audio-list.js > /tmp/audio-list.json
+          REPO="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git clone -q --depth 20 --branch gh-pages --single-branch "$REPO" /tmp/site
+          cd /tmp/site
+          git config user.name "croissant-bot"; git config user.email "actions@users.noreply.github.com"
+          end=$(( $(date +%s) + 130*60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            rc=0; python3 "$GITHUB_WORKSPACE/tools/make-voices.py" /tmp/audio-list.json audio --max 1000 || rc=$?
+            git add -A audio
+            if ! git diff --cached --quiet; then
+              git commit -qm "Voice clips"
+              for i in 1 2 3 4 5; do git push -q origin gh-pages && break; sleep $((i*5)); git pull -q --rebase origin gh-pages; done
+            fi
+            [ "$rc" = 0 ] && break
+            [ "$rc" = 4 ] && { echo "Voice service is refusing requests; the next scheduled run will continue."; break; }
+            sleep 20
+          done
