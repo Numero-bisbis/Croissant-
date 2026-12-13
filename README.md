@@ -1,4 +1,4 @@
-# Croissant 🥐
+# Coffee Lingo (formerly Croissant) 🥐
 
 Ten minutes of French every morning, as an installable web app.
 
@@ -21,6 +21,7 @@ Everything is stored on the device (with a copy/restore backup in Réglages).
 | `config.js` | Reminder service URL and public key (written automatically by the deploy workflow) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline support, home-screen install, notifications |
 | `push-worker/` | Small Cloudflare Worker that sends the daily reminder |
+| `tools/audio-list.js`, `tools/make-voices.py` | Human voice: the Pages workflow records a neural-voice clip for every sentence and word into `audio/` on gh-pages (only missing clips, so new readings get voices automatically). The app falls back to the device voice for anything without a clip. |
 
 ## Hosting
 `.github/workflows/pages.yml` copies the app to the `gh-pages` branch on every push to `main`; GitHub Pages serves it at https://numero-bisbis.github.io/Croissant-/

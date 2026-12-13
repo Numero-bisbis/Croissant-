@@ -1,10 +1,12 @@
-/* Croissant service worker: offline app shell + daily reminder notifications */
-const V="croissant-v3.3.0";
+/* Coffee Lingo (formerly Croissant) service worker: offline app shell + daily reminder notifications */
+const V="croissant-v3.4.0";
 const SHELL=["./","index.html","i18n.js","content.js","content-it.js","content-pt.js","content-de.js","content-fi.js","content-da.js","config.js","manifest.webmanifest","icons/icon.svg","icons/icon-192.png","icons/apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("croissant-v")&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
+  // voice clips: let the browser load them directly (media range requests), its own cache keeps them
+  if(u.origin===location.origin&&/\/audio\/.+\.mp3$/.test(u.pathname))return;
   if(u.origin===location.origin){
     // network first for app files so updates arrive quickly; cache fallback offline
     e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r).then(m=>m||caches.match("index.html"))));
@@ -16,7 +18,7 @@ const pad=n=>String(n).padStart(2,"0");
 const dkey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 self.addEventListener("push",e=>{
   e.waitUntil((async()=>{
-    let title="Croissant ☕",body="5 min · 📖";
+    let title="Coffee Lingo ☕",body="5 min · 📖";
     try{let data=null;try{data=e.data&&e.data.json()}catch(x){}
       const c=await caches.open("croissant-notif");const m=await c.match("./notif.json");
       if(m){const j=await m.json();const t=j.days&&j.days[dkey(new Date())];if(t){title=t.title;body=t.body}

@@ -1,5 +1,6 @@
 name: Publish the app on GitHub Pages
-# Copies the app files to the gh-pages branch, which GitHub Pages serves.
+# Copies the app files to the gh-pages branch, which GitHub Pages serves,
+# then records any missing human-voice clips (tools/make-voices.py) into gh-pages/audio.
 on:
   push:
     branches: [main]
@@ -8,19 +9,36 @@ permissions:
   contents: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - name: Push site files to gh-pages
         run: |
-          mkdir /tmp/site
+          REPO="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git clone -q --depth 1 --branch gh-pages --single-branch "$REPO" /tmp/site; then :; else
+            mkdir /tmp/site && cd /tmp/site && git init -q -b gh-pages && git remote add origin "$REPO" && cd -; fi
+          find /tmp/site -mindepth 1 -maxdepth 1 ! -name .git ! -name audio -exec rm -rf {} +
           cp -r index.html i18n.js content.js content-it.js content-pt.js content-de.js content-fi.js content-da.js config.js sw.js manifest.webmanifest icons /tmp/site/
           touch /tmp/site/.nojekyll
           cd /tmp/site
-          git init -q -b gh-pages
           git config user.name "croissant-bot"; git config user.email "actions@users.noreply.github.com"
-          git add -A && git commit -qm "Publish ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
+          git add -A
+          git diff --cached --quiet || git commit -qm "Publish ${GITHUB_SHA::7}"
+          git push -q origin gh-pages
+      - name: Record missing voice clips
+        run: |
+          pip install -q edge-tts
+          node tools/audio-list.js > /tmp/audio-list.json
+          cd /tmp/site
+          for i in $(seq 1 10); do
+            rc=0; python3 "$GITHUB_WORKSPACE/tools/make-voices.py" /tmp/audio-list.json audio --max 4000 || rc=$?
+            git add -A audio
+            git diff --cached --quiet || { git commit -qm "Voice clips for ${GITHUB_SHA::7}"; git push -q origin gh-pages; }
+            [ "$rc" = 0 ] && break
+            [ "$rc" = 3 ] || exit "$rc"
+            sleep 30
+          done
