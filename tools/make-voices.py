@@ -34,17 +34,17 @@ def main():
             tmp = os.path.join(d, key + ".tmp.mp3"); dst = os.path.join(d, key + ".mp3")
             if streak[0] >= 40:  # service is refusing us; stop and let a later run continue
                 return
-            for attempt in range(3):
+            for attempt in range(6):
                 try:
                     await asyncio.wait_for(edge_tts.Communicate(text, voice, rate=RATE).save(tmp), 30)
                     if os.path.getsize(tmp) < 500: raise RuntimeError("empty clip")
                     break
                 except Exception as e:
-                    if attempt == 2:
+                    if attempt == 5:
                         failed[0] += 1; streak[0] += 1; print("failed:", voice, text[:40], e, flush=True)
                         if os.path.exists(tmp): os.remove(tmp)
                         return
-                    await asyncio.sleep(3 * (attempt + 1))
+                    await asyncio.sleep(1.5 * (attempt + 1))
             if ff:  # smaller files without the padding, same quality for speech
                 try:
                     ok = subprocess.run([ff, "-nostdin", "-v", "error", "-y", "-i", tmp, "-af", TRIM, "-ac", "1", "-b:a", "32k", dst], stdin=subprocess.DEVNULL, timeout=60).returncode == 0
