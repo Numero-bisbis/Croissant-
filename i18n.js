@@ -19,10 +19,11 @@ var pl=function(n,one,many){return n>1?many:one};
 
 var UI={
 fr:{
+ both:"Les deux",timer:"Chrono",timerSub:"Temps pour répondre au défi rapide",noTimer:"Sans",
  settings:"Réglages",hello:"Bonjour",evening:"Bonsoir",today:"Aujourd'hui",yesterday:"Hier",yourWeek:"Ta semaine",yourLevel:"Ton niveau",past:"Lectures précédentes",
  myWords:"Mes mots",learn:"À apprendre",known:"Acquis",search:"Rechercher",play:"Jouer",tabWords:"Mots",
  flash:"Cartes flash",flashSub:"Retourne la carte, glisse à droite si tu sais",speed:"Défi rapide",speedSub:"4 choix, chrono et combos",
- gameSettings:"Réglages de la partie",wordsOpt:"Mots",wordsOptSub:"Une liste ou les deux",dir:"Sens",cards:"Cartes",all:"Tout",go:"C'est parti",
+ gameSettings:"Réglages de la partie",wordsOpt:"Mots",wordsOptSub:"Quelle liste réviser",dir:"Sens",cards:"Cartes",all:"Tout",go:"C'est parti",
  undo:"Annuler",audioNA:"Audio indisponible ici",stop:"Stop",listen:"Écouter",
  themes:{music:"Musique",food:"Cuisine",fashion:"Mode",culture:"Culture",animals:"Animaux",interior:"Déco"},
  kinds:{histoire:"Histoire",article:"Article",pensée:"Pensée du jour"},
@@ -73,10 +74,11 @@ fr:{
  fallback:["la maison","manger","beau","le matin","un ami","chanter","vite","la rue","heureux","la fenêtre","lire","la mer"]
 },
 it:{
+ both:"Tutte e due",timer:"Cronometro",timerSub:"Tempo per rispondere nella sfida veloce",noTimer:"No",
  settings:"Impostazioni",hello:"Buongiorno",evening:"Buonasera",today:"Oggi",yesterday:"Ieri",yourWeek:"La tua settimana",yourLevel:"Il tuo livello",past:"Letture precedenti",
  myWords:"Le mie parole",learn:"Da imparare",known:"Imparate",search:"Cerca",play:"Gioca",tabWords:"Parole",
  flash:"Flashcard",flashSub:"Gira la carta, scorri a destra se la sai",speed:"Sfida veloce",speedSub:"4 risposte, cronometro e combo",
- gameSettings:"Impostazioni del gioco",wordsOpt:"Parole",wordsOptSub:"Una lista o tutte e due",dir:"Direzione",cards:"Carte",all:"Tutte",go:"Si parte",
+ gameSettings:"Impostazioni del gioco",wordsOpt:"Parole",wordsOptSub:"Quale lista ripassare",dir:"Direzione",cards:"Carte",all:"Tutte",go:"Si parte",
  undo:"Annulla",audioNA:"Audio non disponibile qui",stop:"Stop",listen:"Ascolta",
  themes:{music:"Musica",food:"Cucina",fashion:"Moda",culture:"Cultura",animals:"Animali",interior:"Casa"},
  kinds:{histoire:"Racconto",article:"Articolo",pensée:"Pensiero del giorno"},
@@ -127,10 +129,11 @@ it:{
  fallback:["la casa","mangiare","bello","la mattina","un amico","cantare","presto","la strada","felice","la finestra","leggere","il mare"]
 },
 pt:{
+ both:"As duas",timer:"Cronômetro",timerSub:"Tempo para responder no desafio rápido",noTimer:"Sem",
  settings:"Ajustes",hello:"Bom dia",evening:"Boa noite",today:"Hoje",yesterday:"Ontem",yourWeek:"Sua semana",yourLevel:"Seu nível",past:"Leituras anteriores",
  myWords:"Minhas palavras",learn:"Para aprender",known:"Aprendidas",search:"Buscar",play:"Jogar",tabWords:"Palavras",
  flash:"Flashcards",flashSub:"Vire a carta, deslize para a direita se souber",speed:"Desafio rápido",speedSub:"4 opções, cronômetro e combos",
- gameSettings:"Ajustes do jogo",wordsOpt:"Palavras",wordsOptSub:"Uma lista ou as duas",dir:"Sentido",cards:"Cartas",all:"Todas",go:"Vamos lá",
+ gameSettings:"Ajustes do jogo",wordsOpt:"Palavras",wordsOptSub:"Qual lista revisar",dir:"Sentido",cards:"Cartas",all:"Todas",go:"Vamos lá",
  undo:"Desfazer",audioNA:"Áudio indisponível aqui",stop:"Parar",listen:"Ouvir",
  themes:{music:"Música",food:"Comida",fashion:"Moda",culture:"Cultura",animals:"Animais",interior:"Decoração"},
  kinds:{histoire:"História",article:"Artigo",pensée:"Pensamento do dia"},
@@ -181,10 +184,11 @@ pt:{
  fallback:["a casa","comer","bonito","a manhã","um amigo","cantar","rápido","a rua","feliz","a janela","ler","o mar"]
 },
 de:{
+ both:"Beide",timer:"Timer",timerSub:"Zeit zum Antworten im Blitz-Quiz",noTimer:"Aus",
  settings:"Einstellungen",hello:"Guten Morgen",evening:"Guten Abend",today:"Heute",yesterday:"Gestern",yourWeek:"Deine Woche",yourLevel:"Dein Niveau",past:"Frühere Texte",
  myWords:"Meine Wörter",learn:"Zum Lernen",known:"Gelernt",search:"Suchen",play:"Spielen",tabWords:"Wörter",
  flash:"Karteikarten",flashSub:"Dreh die Karte um, wisch nach rechts, wenn du es weißt",speed:"Blitz-Quiz",speedSub:"4 Antworten, Timer und Combos",
- gameSettings:"Spiel-Einstellungen",wordsOpt:"Wörter",wordsOptSub:"Eine Liste oder beide",dir:"Richtung",cards:"Karten",all:"Alle",go:"Los geht's",
+ gameSettings:"Spiel-Einstellungen",wordsOpt:"Wörter",wordsOptSub:"Welche Liste du übst",dir:"Richtung",cards:"Karten",all:"Alle",go:"Los geht's",
  undo:"Rückgängig",audioNA:"Audio hier nicht verfügbar",stop:"Stopp",listen:"Anhören",
  themes:{music:"Musik",food:"Essen",fashion:"Mode",culture:"Kultur",animals:"Tiere",interior:"Wohnen"},
  kinds:{histoire:"Geschichte",article:"Artikel",pensée:"Gedanke des Tages"},

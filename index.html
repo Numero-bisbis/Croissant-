@@ -180,11 +180,17 @@ details.bio .en{color:var(--sub);font-size:14px}
 .mode[aria-pressed=false]{filter:saturate(.5);opacity:.7}
 .m1{background:linear-gradient(140deg,#FFB547,#FF6B2C)}
 .m2{background:linear-gradient(140deg,#FF5F7E,#FF9A5A)}
-.opt-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;flex-wrap:wrap}
+.opt-row{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px 0}
 .opt-row+.opt-row{border-top:.5px solid var(--sep)}
 .opt-row .l{font-weight:600}
 .opt-row .l small{display:block;font-weight:500;color:var(--sub);font-size:13px}
-.tog{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.seg.ios{position:relative;background:var(--fill);border-radius:10px;padding:2px;gap:0}
+.seg.ios button{min-height:34px;border-radius:8px;font-size:14px;font-weight:500;position:relative;transition:background .2s,box-shadow .2s;white-space:nowrap}
+.seg.ios button+button::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:1px;background:var(--sep);transition:opacity .2s}
+.seg.ios button[aria-pressed=true],.seg.ios button[aria-pressed=true]+button{}
+.seg.ios button[aria-pressed=true]::before,.seg.ios button[aria-pressed=true]+button::before{opacity:0}
+.seg.ios button[aria-pressed=true]{background:var(--card);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+@media (prefers-color-scheme:dark){.seg.ios button[aria-pressed=true]{background:#636366}}
 .tg{min-height:38px;padding:0 14px;border-radius:999px;background:var(--fill);font-size:14px;font-weight:600}
 .tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .best{display:flex;gap:10px;margin-top:14px}
@@ -222,11 +228,17 @@ details.bio .en{color:var(--sub);font-size:14px}
 .qcard .w1{font:700 40px/1.1 var(--serif);overflow-wrap:anywhere}
 .timer{height:6px;border-radius:3px;background:rgba(255,255,255,.3);margin-top:22px;overflow:hidden}
 .timer i{display:block;height:100%;background:#fff;width:100%}
-.qopts{display:grid;gap:10px}
-.qo{min-height:58px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);font-weight:600;font-size:17px;padding:10px 16px;transition:transform .12s,background .2s}
-.qo:active{transform:scale(.97)}
-.qo.right{background:var(--good);color:#fff}
-.qo.wrong{background:var(--bad);color:#fff;animation:shake .35s}
+.qopts{display:grid;gap:0;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.qo{display:flex;align-items:center;gap:14px;min-height:60px;text-align:left;font-weight:500;font-size:17px;padding:10px 16px;transition:background .15s;position:relative}
+.qo+.qo::before{content:"";position:absolute;top:0;left:58px;right:0;height:.5px;background:var(--sep)}
+.qo .k{flex:none;width:30px;height:30px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--sub);transition:background .2s,color .2s}
+.qo .t{flex:1;overflow-wrap:anywhere}
+.qo .ic{flex:none;width:22px;height:22px;opacity:0;transform:scale(.5);transition:.25s cubic-bezier(.3,.7,.4,1.5)}
+.qo:active{background:var(--fill)}
+.qo.right{background:color-mix(in srgb,var(--good) 14%,transparent)}.qo.right .k{background:var(--good);color:#fff}.qo.right .ic{opacity:1;transform:none;color:var(--good)}
+.qo.wrong .k{background:var(--bad);color:#fff}.qo.wrong .ic{opacity:1;transform:none;color:var(--bad)}
+.qo:disabled:not(.right):not(.wrong){opacity:.45}
+.qo.wrong{background:color-mix(in srgb,var(--bad) 12%,transparent);animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .pts{position:absolute;top:30%;left:50%;transform:translateX(-50%);font:800 28px var(--display);color:var(--good);pointer-events:none;animation:rise .8s forwards;white-space:nowrap}
 @keyframes rise{to{transform:translate(-50%,-50px);opacity:0}}
@@ -314,9 +326,10 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:0;background:var(-
   </div>
   <h2 class="sec" data-t="gameSettings"></h2>
   <div class="card" style="padding:4px 18px">
-    <div class="opt-row"><span class="l"><span data-t="wordsOpt"></span><small data-t="wordsOptSub"></small></span><span class="tog" id="srcTog"><button class="tg" data-src="learn" aria-pressed="true"></button><button class="tg" data-src="known" aria-pressed="false"></button></span></div>
-    <div class="opt-row"><span class="l" data-t="dir"></span><span class="tog" id="dirTog"><button class="tg" data-dir="fr" aria-pressed="true"></button><button class="tg" data-dir="en" aria-pressed="false"></button></span></div>
-    <div class="opt-row"><span class="l" data-t="cards"></span><span class="tog" id="numTog"><button class="tg" data-n="10" aria-pressed="true">10</button><button class="tg" data-n="20" aria-pressed="false">20</button><button class="tg" data-n="0" aria-pressed="false" data-t="all"></button></span></div>
+    <div class="opt-row"><span class="l"><span data-t="wordsOpt"></span><small data-t="wordsOptSub"></small></span><div class="seg ios" id="srcTog"><button data-src="learn"></button><button data-src="known"></button><button data-src="both" data-t="both"></button></div></div>
+    <div class="opt-row"><span class="l" data-t="dir"></span><div class="seg ios" id="dirTog"><button data-dir="fr"></button><button data-dir="en"></button></div></div>
+    <div class="opt-row"><span class="l" data-t="cards"></span><div class="seg ios" id="numTog"><button data-n="10">10</button><button data-n="20">20</button><button data-n="0" data-t="all"></button></div></div>
+    <div class="opt-row" id="timerRow"><span class="l"><span data-t="timer"></span><small data-t="timerSub"></small></span><div class="seg ios" id="timTog"><button data-tm="0" data-t="noTimer"></button><button data-tm="5">5 s</button><button data-tm="7">7 s</button><button data-tm="10">10 s</button><button data-tm="15">15 s</button></div></div>
   </div>
   <p class="note" id="playNote" style="margin:12px 4px 14px"></p>
   <button class="btn brand wide" id="playBtn" data-t="go"></button>
@@ -456,12 +469,12 @@ async function generate(d,level,onP,signal){
   const theme=TKEYS[dayNum(d)%6],kind=["histoire","article","pensée","article"][dayNum(d)%4];
   const recent=Object.values(S.history).map(h=>h.title).filter(Boolean).slice(-25);
   const learning=Object.values(S.vocab).filter(v=>!v.del&&v.st!=="known").sort((a,b)=>(a.t||0)-(b.t||0)).slice(0,5).map(v=>v.w);
-  const words={1:"120-150",2:"150-180",3:"170-210",4:"200-240",5:"220-260"}[level];
+  const words={1:"170-210",2:"210-250",3:"240-280",4:"270-320",5:"300-350"}[level];
   const prompt=`You write the daily ${LANG.en} reading for one adult learner who reads for about 10 minutes each morning.
 Her level: ${LDESC[level]}.
 Her interests: music, food, fashion, culture of ${LANG.en}-speaking countries, animals, interior design. She has two cats.
 Today's theme: ${THEMES[theme].fr} (${theme}). Format: ${KDESC[kind]}.
-Write ${words} words of natural, correct, modern ${LANG.en} in 3 or 4 short paragraphs, with a short catchy title. Facts must be accurate; if unsure about a detail, leave it out. Use one useful grammar structure slightly above her level at least twice.
+Write ${words} words of natural, correct, modern ${LANG.en} in 4 or 5 short paragraphs, with a short catchy title. Facts must be accurate; if unsure about a detail, leave it out. Use one useful grammar structure slightly above her level at least twice.
 ${recent.length?"Do not repeat these recent topics: "+recent.join(" / ")+".":""}
 ${learning.length?"If it fits naturally, reuse some words she is learning: "+learning.join(", ")+".":""}
 Return ONLY a JSON object, no markdown:
@@ -641,7 +654,8 @@ function openVocab(k){const v=S.vocab[k];if(!v)return;sheetCtx={k};
 function deckPool(){return Object.values(S.vocab).filter(v=>!v.del&&v.en&&S.play.src.includes(v.st||"learn"))}
 function renderPlay(){
   for(const b of $("#modes").children)b.setAttribute("aria-pressed",b.dataset.m===S.play.mode);
-  for(const b of $("#srcTog").children){b.setAttribute("aria-pressed",S.play.src.includes(b.dataset.src));b.textContent=(b.dataset.src==="learn"?T.learn:T.known)+" · "+vocabList(b.dataset.src).length}
+  const srcK=S.play.src.length>1?"both":S.play.src[0];for(const b of $("#srcTog").children){b.setAttribute("aria-pressed",b.dataset.src===srcK);if(b.dataset.src!=="both")b.textContent=(b.dataset.src==="learn"?T.learn:T.known)+" · "+vocabList(b.dataset.src).length}
+  const tm=S.play.timer??7;for(const b of $("#timTog").children)b.setAttribute("aria-pressed",+b.dataset.tm===tm);$("#timerRow").hidden=S.play.mode!=="speed";
   for(const b of $("#dirTog").children)b.setAttribute("aria-pressed",b.dataset.dir===S.play.dir);
   for(const b of $("#numTog").children)b.setAttribute("aria-pressed",+b.dataset.n===S.play.n);
   const n=deckPool().length,need=S.play.mode==="speed"?4:1;
@@ -669,8 +683,8 @@ function drawGame(){
     const ans=backTxt(v);const pool=[...new Set(shuffle(Object.values(S.vocab).filter(x=>!x.del&&x.en&&x.k!==v.k).map(backTxt)).filter(t=>t&&t!==ans&&t!=="—"))];
     const fill=G.dir==="fr"?FALLBACK_EN:FALLBACK_FR;let guard=0;while(pool.length<3&&guard++<50){const f=fill[Math.floor(Math.random()*fill.length)];if(!pool.includes(f)&&f!==ans)pool.push(f)}
     const opts=shuffle([ans,...pool.slice(0,3)]);G.answer=ans;G.locked=false;
-    $("#game").innerHTML=gtop()+`<div class="stage"><div class="qz slide"><div class="qcard"><span class="w1">${esc(front(v))}</span><div class="timer"><i id="tm"></i></div></div><div class="qopts">${opts.map(o=>`<button class="qo" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div></div></div>`;
-    G.t0=performance.now();G.limit=7000;cancelAnimationFrame(G.raf);
+    $("#game").innerHTML=gtop()+`<div class="stage"><div class="qz slide"><div class="qcard"><span class="w1">${esc(front(v))}</span>${G.limit?`<div class="timer"><i id="tm"></i></div>`:""}</div><div class="qopts">${opts.map((o,i)=>`<button class="qo" data-o="${esc(o)}"><span class="k">${"ABCD"[i]}</span><span class="t">${esc(o)}</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${o===ans?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<path d="M7 7l10 10M17 7 7 17"/>'}</svg></button>`).join("")}</div></div></div>`;
+    G.t0=performance.now();G.limit=(S.play.timer??7)*1000;cancelAnimationFrame(G.raf);if(!G.limit)return;
     const step=t=>{if(!G||G.locked)return;const left=1-(t-G.t0)/G.limit;const tm=$("#tm");if(!tm)return;tm.style.width=Math.max(0,left*100)+"%";if(left<=0){speedAnswer(null);return}G.raf=requestAnimationFrame(step)};G.raf=requestAnimationFrame(step)}}
 function flip(){const fc=$("#fc");if(!fc||fc.classList.contains("flip"))return;fc.classList.add("flip");buzz(6);const v=S.vocab[G.deck[G.i]];if(v)speak(v.w)}
 function flashAnswer(ok){const fc=$("#fc");if(!fc||G.busy)return;if(!fc.classList.contains("flip")){flip();return}
@@ -683,7 +697,7 @@ function flashAnswer(ok){const fc=$("#fc");if(!fc||G.busy)return;if(!fc.classLis
 function speedAnswer(o){if(G.locked)return;G.locked=true;cancelAnimationFrame(G.raf);
   const k=G.deck[G.i],v=S.vocab[k],ok=o===G.answer,el=performance.now()-G.t0;if(v)speak(v.w);
   for(const b of document.querySelectorAll(".qo")){if(b.dataset.o===G.answer)b.classList.add("right");else if(b.dataset.o===o)b.classList.add("wrong");b.disabled=true}
-  if(ok){G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);const pts=Math.round((100+Math.max(0,G.limit-el)/G.limit*100)*Math.min(3,1+(G.combo-1)*.25));G.score+=pts;v.ok=(v.ok||0)+1;G.right.push(k);
+  if(ok){G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);const pts=Math.round((100+(G.limit?Math.max(0,G.limit-el)/G.limit*100:0))*Math.min(3,1+(G.combo-1)*.25));G.score+=pts;v.ok=(v.ok||0)+1;G.right.push(k);
     const f=document.createElement("div");f.className="pts";f.textContent="+"+pts+(G.combo>1?"  ×"+G.combo:"");$(".stage").appendChild(f);buzz(12)}
   else{G.combo=0;v.miss=(v.miss||0)+1;G.wrong.push(k);buzz([10,40,10])}
   v.t=Date.now();save();pushWord(k);const c=$("#combo");if(c)c.textContent=G.score+" pts";
@@ -785,7 +799,8 @@ $("#q").addEventListener("input",renderWords);
 $("#wordList").addEventListener("click",e=>{const t=e.target.closest("[data-tick]");if(t){tick(t.dataset.tick,t);return}const o=e.target.closest("[data-open]");if(o){openVocab(o.dataset.open);return}if(e.target.closest("#sortBtn")){wsort=wsort==="recent"?"az":"recent";renderWords()}});
 $("#v-play").addEventListener("click",e=>{
   const m=e.target.closest("[data-m]");if(m){S.play.mode=m.dataset.m;save();renderPlay();return}
-  const s=e.target.closest("[data-src]");if(s){const k=s.dataset.src,a=S.play.src;if(a.includes(k)){if(a.length>1)a.splice(a.indexOf(k),1)}else a.push(k);save();renderPlay();return}
+  const s=e.target.closest("[data-src]");if(s){const k=s.dataset.src;S.play.src=k==="both"?["learn","known"]:[k];buzz(4);save();renderPlay();return}
+  const tmb=e.target.closest("[data-tm]");if(tmb){S.play.timer=+tmb.dataset.tm;buzz(4);save();renderPlay();return}
   const d=e.target.closest("[data-dir]");if(d){S.play.dir=d.dataset.dir;save();renderPlay();return}
   const n=e.target.closest("[data-n]");if(n){S.play.n=+n.dataset.n;save();renderPlay();return}
   if(e.target.closest("#playBtn"))startGame()});
