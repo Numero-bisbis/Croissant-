@@ -185,6 +185,8 @@ details.bio .en{color:var(--sub);font-size:14px}
 .opt-row .l{font-weight:600}
 .opt-row .l small{display:block;font-weight:500;color:var(--sub);font-size:13px}
 .seg.ios{position:relative;background:var(--fill);border-radius:10px;padding:2px;gap:0}
+.seg.ios button small{display:block;font-size:11px;font-weight:500;color:var(--sub);line-height:1.1}
+#srcTog button{min-height:46px;padding:4px 4px;white-space:normal;line-height:1.15}
 .seg.ios button{min-height:34px;border-radius:8px;font-size:14px;font-weight:500;position:relative;transition:background .2s,box-shadow .2s;white-space:nowrap}
 .seg.ios button+button::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:1px;background:var(--sep);transition:opacity .2s}
 .seg.ios button[aria-pressed=true],.seg.ios button[aria-pressed=true]+button{}
@@ -654,11 +656,11 @@ function openVocab(k){const v=S.vocab[k];if(!v)return;sheetCtx={k};
 function deckPool(){return Object.values(S.vocab).filter(v=>!v.del&&v.en&&S.play.src.includes(v.st||"learn"))}
 function renderPlay(){
   for(const b of $("#modes").children)b.setAttribute("aria-pressed",b.dataset.m===S.play.mode);
-  const srcK=S.play.src.length>1?"both":S.play.src[0];for(const b of $("#srcTog").children){b.setAttribute("aria-pressed",b.dataset.src===srcK);if(b.dataset.src!=="both")b.textContent=(b.dataset.src==="learn"?T.learn:T.known)+" · "+vocabList(b.dataset.src).length}
+  const srcK=S.play.src.length>1?"both":S.play.src[0];for(const b of $("#srcTog").children){b.setAttribute("aria-pressed",b.dataset.src===srcK);if(b.dataset.src!=="both")b.innerHTML=`<span>${esc(b.dataset.src==="learn"?T.learn:T.known)}</span><small>${vocabList(b.dataset.src).length}</small>`}
   const tm=S.play.timer??7;for(const b of $("#timTog").children)b.setAttribute("aria-pressed",+b.dataset.tm===tm);$("#timerRow").hidden=S.play.mode!=="speed";
   for(const b of $("#dirTog").children)b.setAttribute("aria-pressed",b.dataset.dir===S.play.dir);
   for(const b of $("#numTog").children)b.setAttribute("aria-pressed",+b.dataset.n===S.play.n);
-  const n=deckPool().length,need=S.play.mode==="speed"?4:1;
+  const n=deckPool().length,need=1;
   $("#playNote").textContent=n<need?(S.play.mode==="speed"?T.needSpeed:T.needAny):T.cardsFrom(Math.min(n,S.play.n||n),n);
   $("#playBtn").disabled=n<need;
   $("#best").innerHTML=`<div><b>×${S.best.flash||0}</b><span>${T.bestFlash}</span></div><div><b>${S.best.speed||0}</b><span>${T.bestSpeed}</span></div>`}
@@ -682,7 +684,7 @@ function drawGame(){
   else{
     const ans=backTxt(v);const pool=[...new Set(shuffle(Object.values(S.vocab).filter(x=>!x.del&&x.en&&x.k!==v.k).map(backTxt)).filter(t=>t&&t!==ans&&t!=="—"))];
     const fill=G.dir==="fr"?FALLBACK_EN:FALLBACK_FR;let guard=0;while(pool.length<3&&guard++<50){const f=fill[Math.floor(Math.random()*fill.length)];if(!pool.includes(f)&&f!==ans)pool.push(f)}
-    const opts=shuffle([ans,...pool.slice(0,3)]);G.answer=ans;G.locked=false;
+    const opts=shuffle([ans,...pool.slice(0,3)]);G.answer=ans;G.locked=false;G.limit=(S.play.timer??7)*1000;
     $("#game").innerHTML=gtop()+`<div class="stage"><div class="qz slide"><div class="qcard"><span class="w1">${esc(front(v))}</span>${G.limit?`<div class="timer"><i id="tm"></i></div>`:""}</div><div class="qopts">${opts.map((o,i)=>`<button class="qo" data-o="${esc(o)}"><span class="k">${"ABCD"[i]}</span><span class="t">${esc(o)}</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${o===ans?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<path d="M7 7l10 10M17 7 7 17"/>'}</svg></button>`).join("")}</div></div></div>`;
     G.t0=performance.now();G.limit=(S.play.timer??7)*1000;cancelAnimationFrame(G.raf);if(!G.limit)return;
     const step=t=>{if(!G||G.locked)return;const left=1-(t-G.t0)/G.limit;const tm=$("#tm");if(!tm)return;tm.style.width=Math.max(0,left*100)+"%";if(left<=0){speedAnswer(null);return}G.raf=requestAnimationFrame(step)};G.raf=requestAnimationFrame(step)}}
