@@ -20,7 +20,7 @@ jobs:
           REPO="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           git clone -q --depth 20 --branch gh-pages --single-branch "$REPO" /tmp/site
           find /tmp/site -mindepth 1 -maxdepth 1 ! -name .git ! -name audio -exec rm -rf {} +
-          cp -r index.html i18n.js content.js content-it.js content-pt.js content-de.js content-fi.js content-da.js config.js sw.js manifest.webmanifest icons /tmp/site/
+          cp -r index.html i18n.js topics.js content.js content-it.js content-pt.js content-de.js content-fi.js content-da.js config.js sw.js manifest.webmanifest icons /tmp/site/
           touch /tmp/site/.nojekyll
           cd /tmp/site
           git config user.name "croissant-bot"; git config user.email "actions@users.noreply.github.com"

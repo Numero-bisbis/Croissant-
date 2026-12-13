@@ -273,14 +273,13 @@ details.bio .en{color:var(--sub);font-size:14px}
 .langchip{margin-left:8px;height:30px;min-width:30px;padding:0 8px;border-radius:999px;background:var(--fill);font-size:17px;line-height:30px}
 .field.col{flex-direction:column;align-items:stretch;gap:12px}
 .langs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.topics{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:10px}
-.topics button{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-radius:14px;background:var(--fill);font-weight:600;font-size:16px;text-align:left;border:2px solid transparent;transition:background .15s,border-color .15s}
-.topics button .dotc{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
-.topics button .tk{margin-left:auto;flex:none;color:var(--c);opacity:0;transform:scale(.6);transition:.2s cubic-bezier(.3,.7,.4,1.5)}
-.topics button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 13%,var(--card));border-color:var(--c)}
-.topics button[aria-pressed=true] .tk{opacity:1;transform:none}
+.topics{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-top:12px}
+.topics button{display:inline-flex;align-items:center;gap:7px;padding:9px 14px 9px 11px;border-radius:999px;background:var(--fill);font-weight:600;font-size:15px;border:1.5px solid transparent;transition:background .15s,border-color .15s,color .15s,transform .1s}
+.topics button:active{transform:scale(.96)}
+.topics button .te{font-size:17px;line-height:1}
+.topics button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 15%,var(--card));border-color:var(--c);color:color-mix(in srgb,var(--c) 70%,var(--ink))}
 .topics button.nope{animation:shake .35s}
-.onb{text-align:center;padding:6px 0 4px}.onb .onbIc{display:flex;justify-content:center;margin-bottom:10px}.onb h3{margin:0 0 6px}.onb .sub{margin:0 auto 6px;max-width:320px}.onb .topics{text-align:left;margin:16px 0 18px}.onb .btn.big{width:100%;min-height:52px;font-size:17px}
+.onb{text-align:center;padding:6px 0 4px}.onb .onbIc{display:flex;justify-content:center;margin-bottom:10px}.onb h3{margin:0 0 6px}.onb .sub{margin:0 auto 6px;max-width:320px}.onb .topics{justify-content:center;margin:16px 0 18px}.onb .btn.big{width:100%;min-height:52px;font-size:17px;position:sticky;bottom:10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .langs button{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--fill);font-weight:600;font-size:16px;text-align:left;border:2px solid transparent}
 .langs button[aria-pressed=true]{background:var(--card);border-color:var(--acc)}
 .langs .fl{font-size:22px;line-height:1}
@@ -358,6 +357,7 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:0;background:var(-
 <div class="toast" id="toast"></div>
 
 <script src="i18n.js"></script>
+<script src="topics.js"></script>
 <script>document.write('<script src="'+LANG.file+'"><\/script>')</script>
 <script src="config.js"></script>
 <script>
@@ -478,11 +478,16 @@ async function listenAll(){if(!cur)return;if(reading){stopReading();setListen();
 /* ---------- pieces ---------- */
 function fromBundled(b){return{id:b.id,theme:b.th,level:b.lv,kind:b.k,title:b.t,paras:b.p,gloss:parseG(b.g),grammar:{t:b.gr[0],n:b.gr[1],fr:b.gr[2],en:b.gr[3]},qs:b.q.map(x=>({q:x[0],o:x.slice(1,-1),a:x[x.length-1]}))}}
 function pieceFor(d){const c=S.pieces[d];if(!c)return null;if(c.ref){const b=PIECES.find(p=>p.id===c.ref);return b?fromBundled(b):null}return c}
-const myTopics=()=>{const t=(S.topics||[]).filter(x=>TKEYS.includes(x));return t.length?TKEYS.filter(x=>t.includes(x)):TKEYS};
-function dayTheme(d){const t=myTopics();return t[dayNum(d)%t.length]}
-function pickBundled(d){const read=new Set(Object.values(S.history).map(h=>h.id)),mine=new Set(myTopics());const fresh=PIECES.filter(p=>!read.has(p.id));
-  let pool=fresh.filter(p=>mine.has(p.th));if(!pool.length)pool=fresh;if(!pool.length)pool=PIECES.filter(p=>mine.has(p.th));if(!pool.length)pool=PIECES.slice();const want=dayTheme(d);
-  pool.sort((a,b)=>(Math.abs(a.lv-S.level)-Math.abs(b.lv-S.level))||((b.th===want)-(a.th===want))||(a.id<b.id?-1:1));return pool[0]}
+const TK_ALL=TOPICS.map(t=>t.k);
+const myTopics=()=>{const t=(S.topics||[]).filter(x=>TOPIC[x]);return t.length?TK_ALL.filter(x=>t.includes(x)):TK_ALL};
+function dayTopic(d){const t=myTopics();return t[dayNum(d)%t.length]}
+function dayTheme(d){const t=TOPIC[dayTopic(d)];return THEMES[t&&t.th]?t.th:TKEYS[dayNum(d)%6]}
+function pickBundled(d){const read=new Set(Object.values(S.history).map(h=>h.id)),mine=new Set(myTopics()),near=new Set([...mine].map(k=>TOPIC[k].th));const fresh=PIECES.filter(p=>!read.has(p.id));
+  const hit=p=>readingTopics(p).some(k=>mine.has(k));
+  let pool=fresh.filter(hit);if(!pool.length)pool=fresh.filter(p=>near.has(p.th));if(!pool.length)pool=fresh;if(!pool.length)pool=PIECES.filter(hit);if(!pool.length)pool=PIECES.slice();
+  const tday=dayTopic(d);const want=dayTheme(d);
+  const has=p=>readingTopics(p).includes(tday)?2:p.th===want?1:0;
+  pool.sort((a,b)=>(Math.abs(a.lv-S.level)-Math.abs(b.lv-S.level))||(has(b)-has(a))||(a.id<b.id?-1:1));return pool[0]}
 function songFor(p,d){const list=SONGS.filter(s=>s[3]===p.theme);const L=list.length?list:SONGS;return L[Math.floor(dayNum(d)/6)%L.length]}
 const wordsIn=p=>p.paras.flat().reduce((n,s)=>n+s[0].split(/\s+/).length,0);
 const minutesFor=p=>Math.max(4,Math.round(wordsIn(p)/45)+3);
@@ -549,7 +554,7 @@ function renderToday(){
   $("#hello").textContent=h<5||h>=18?T.evening:T.hello;
   $("#installBanner").innerHTML=(!isStandalone()&&!S.bannerOff&&!C)?`<div class="banner">${appIcon(40)}<span><b>${T.installT}</b>${isIOS()?T.installIOS:T.installOther}</span><button class="iconbtn x" id="bannerX" aria-label="${T.close}"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`:"";
   const p=pieceFor(t)||(SAMPLE?null:fromBundled(pickBundled(t)));
-  const thk=p?p.theme:TKEYS[dayNum(t)%6],th=THEMES[thk]||THEMES.culture;const done=(S.history[t]||{}).done;
+  const thk=p?p.theme:dayTheme(t),th=THEMES[thk]||THEMES.culture;const done=(S.history[t]||{}).done;
   const hero=$("#hero");hero.style.setProperty("--g",th.g);hero.style.setProperty("--gs",th.s);
   hero.innerHTML=`<div class="mark">${mark("100%","rgba(255,255,255,.92)")}</div>
    <span class="glasschip">${th.fr} · ${p?esc(KINDS[p.kind]||T.reading):T.readingOfDay}</span>
@@ -761,9 +766,9 @@ function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)re
   let f=0;const step=()=>{x.clearRect(0,0,W,H);for(const p of P){p.vy+=.55*dpr;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++f<110)requestAnimationFrame(step);else c.remove()};step()}
 
 /* ---------- settings ---------- */
-function topicGrid(onb){const mine=new Set(S.topics&&S.topics.length?S.topics:(onb?[]:TKEYS));return`<div class="topics">${TKEYS.map(k=>`<button data-topic="${k}" aria-pressed="${mine.has(k)}" style="--c:${THEMES[k].c}"><span class="dotc"></span>${THEMES[k].fr}<svg class="tk" viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join("")}</div>`}
-function toggleTopic(btn){const k=btn.dataset.topic;let t=new Set(S.topics&&S.topics.length?S.topics:(btn.closest(".onb")?[]:TKEYS));if(t.has(k)){if(t.size===1){btn.classList.remove("nope");void btn.offsetWidth;btn.classList.add("nope");buzz([10,30,10]);return}t.delete(k)}else t.add(k);
-  S.topics=TKEYS.filter(x=>t.has(x));btn.setAttribute("aria-pressed",t.has(k));buzz(6);const d=today();if(!S.history[d]&&S.pieces[d]&&S.pieces[d].ref)delete S.pieces[d];save();if(tab==="today")renderToday()}
+function topicGrid(onb){const mine=new Set(S.topics&&S.topics.length?S.topics:(onb?[]:TK_ALL));return`<div class="topics">${TOPICS.map(t=>`<button data-topic="${t.k}" aria-pressed="${mine.has(t.k)}" style="--c:${t.c}"><span class="te">${t.e}</span>${esc(topicLabel(t.k))}</button>`).join("")}</div>`}
+function toggleTopic(btn){const k=btn.dataset.topic;let t=new Set(S.topics&&S.topics.length?S.topics:(btn.closest(".onb")?[]:TK_ALL));if(t.has(k)){if(t.size===1){btn.classList.remove("nope");void btn.offsetWidth;btn.classList.add("nope");buzz([10,30,10]);return}t.delete(k)}else t.add(k);
+  S.topics=TK_ALL.filter(x=>t.has(x));btn.setAttribute("aria-pressed",t.has(k));buzz(6);const d=today();if(!S.history[d]&&S.pieces[d]&&S.pieces[d].ref)delete S.pieces[d];save();if(tab==="today")renderToday()}
 function openTopics(){S.topicsAsked=true;save();openSheet(`<div class="onb"><div class="onbIc">${appIcon(64)}</div><h3>${T.topicsT}</h3><p class="sub">${T.topicsSub}</p>${topicGrid(true)}<button class="btn pri big" id="topicsGo">${T.topicsGo}</button></div>`)}
 function openSettings(){
   openSheet(`<h3>${T.settings}</h3>
@@ -825,7 +830,7 @@ $("#sheet").addEventListener("click",async e=>{
   const mv=e.target.closest("[data-move]");if(mv){const k=mv.dataset.move,v=S.vocab[k];setStatus(k,v.st==="known"?"learn":"known");toast(v.st==="known"?T.movedKnown:T.movedLearn);closeSheet();renderAll();return}
   const adj=e.target.closest("[data-adj]");if(adj){S.level=clamp(S.level+Number(adj.dataset.adj),1,5);S.profT=Date.now();const h=S.history[today()];if(h)h.base=null;save();pushProfile();openSettings();renderToday();return}
   const tp=e.target.closest("[data-topic]");if(tp){toggleTopic(tp);return}
-  if(e.target.closest("#topicsGo")){if(!S.topics)S.topics=TKEYS.slice();save();closeSheet();if(tab==="today")renderToday();return}
+  if(e.target.closest("#topicsGo")){if(!S.topics||!S.topics.length)S.topics=TK_ALL.slice();save();closeSheet();if(tab==="today")renderToday();return}
   const ub=e.target.closest("[data-ui]");if(ub){if(ub.dataset.ui!==UI_MODE){try{localStorage.setItem("croissant.ui",ub.dataset.ui==="en"?"en":"target");sessionStorage.setItem("croissant.reopen","settings")}catch(err){}location.reload()}return}
   const lg=e.target.closest("[data-lang]");if(lg){switchLang(lg.dataset.lang);return}
   if(e.target.closest("#vTest")){say(T.testPhrase);return}
