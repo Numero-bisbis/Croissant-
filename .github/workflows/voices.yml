@@ -30,7 +30,7 @@ jobs:
           git config user.name "croissant-bot"; git config user.email "actions@users.noreply.github.com"
           end=$(( $(date +%s) + 130*60 ))
           while [ "$(date +%s)" -lt "$end" ]; do
-            rc=0; python3 "$GITHUB_WORKSPACE/tools/make-voices.py" /tmp/audio-list.json audio --max 1000 || rc=$?
+            rc=0; python3 "$GITHUB_WORKSPACE/tools/make-voices.py" /tmp/audio-list.json audio --max 300 || rc=$?
             git add -A audio
             if ! git diff --cached --quiet; then
               git commit -qm "Voice clips"
