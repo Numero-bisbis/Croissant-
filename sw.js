@@ -1,6 +1,6 @@
 /* Croissant service worker: offline app shell + daily reminder notifications */
-const V="croissant-v3.1.0";
-const SHELL=["./","index.html","i18n.js","content.js","content-it.js","content-pt.js","content-de.js","config.js","manifest.webmanifest","icons/icon.svg","icons/icon-192.png","icons/apple-touch-icon.png"];
+const V="croissant-v3.2.0";
+const SHELL=["./","index.html","i18n.js","content.js","content-it.js","content-pt.js","content-de.js","content-fi.js","content-da.js","config.js","manifest.webmanifest","icons/icon.svg","icons/icon-192.png","icons/apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("croissant-v")&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{

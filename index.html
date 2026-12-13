@@ -360,7 +360,7 @@ const VAPID_PUBLIC=(window.CROISSANT_CONFIG||{}).vapidPublic||"";
 const THEMES={music:{fr:T.themes.music,g:"linear-gradient(140deg,#FF5F7E,#FF9A5A)",s:"rgba(255,95,126,.55)",c:"#FF5F7E"},food:{fr:T.themes.food,g:"linear-gradient(140deg,#FFC24A,#FF6B2C)",s:"rgba(255,122,47,.55)",c:"#FF8A2F"},fashion:{fr:T.themes.fashion,g:"linear-gradient(140deg,#FF7EB3,#FF9F8B)",s:"rgba(255,126,179,.55)",c:"#FF7EB3"},culture:{fr:T.themes.culture,g:"linear-gradient(140deg,#3E7BFA,#3CC8F5)",s:"rgba(62,123,250,.5)",c:"#3E7BFA"},animals:{fr:T.themes.animals,g:"linear-gradient(140deg,#1FB57A,#8FD94E)",s:"rgba(31,181,122,.5)",c:"#1FB57A"},interior:{fr:T.themes.interior,g:"linear-gradient(140deg,#D9774E,#F2BE62)",s:"rgba(217,119,78,.5)",c:"#D9774E"}};
 const TKEYS=["animals","food","music","interior","culture","fashion"];
 const KINDS=T.kinds;
-const LEVELS=[null,"A2","A2+","A2–B1","B1","B1+"];
+const LEVELS=LANG.levels||[null,"A2","A2+","A2–B1","B1","B1+"];
 const HOOKS=T.hooks;
 const parseG=s=>{const o={};for(const kv of s.split("|")){const i=kv.indexOf("=");if(i>0)o[kv.slice(0,i).toLowerCase()]=kv.slice(i+1)}return o};
 const COMMON=parseG(COMMON_STR);
@@ -398,7 +398,7 @@ function hash(s){let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.i
 
 /* ---------- state ---------- */
 const KEY=LANG_CODE==="fr"?"croissant.v2":"croissant.v2."+LANG_CODE;
-function blank(){return{v:2,level:2,profT:0,history:{},vocab:{},pieces:{},hint:false,best:{flash:0,speed:0},play:{mode:"flash",src:["learn"],dir:"fr",n:10},notif:{on:false,time:"08:00"},bannerOff:false}}
+function blank(){return{v:2,level:LANG.start||2,profT:0,history:{},vocab:{},pieces:{},hint:false,best:{flash:0,speed:0},play:{mode:"flash",src:["learn"],dir:"fr",n:10},notif:{on:false,time:"08:00"},bannerOff:false}}
 let S=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2)return Object.assign(blank(),s)}catch(e){}
   try{const o=LANG_CODE==="fr"&&JSON.parse(localStorage.getItem("croissant.v1"));if(o&&o.v===1){const n=Object.assign(blank(),o,{v:2});for(const v of Object.values(n.vocab))v.st=v.st||((v.n||0)>=2?"known":"learn");return n}}catch(e){}const b=blank();try{const f=JSON.parse(localStorage.getItem("croissant.v2"));if(f){b.notif=f.notif||b.notif;b.bannerOff=!!f.bannerOff;b.hint=!!f.hint}}catch(e){}return b})();
 function save(){const ks=Object.keys(S.pieces).sort();while(ks.length>45)delete S.pieces[ks.shift()];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}writeNotifCache()}
@@ -471,7 +471,7 @@ async function generate(d,level,onP,signal){
   const learning=Object.values(S.vocab).filter(v=>!v.del&&v.st!=="known").sort((a,b)=>(a.t||0)-(b.t||0)).slice(0,5).map(v=>v.w);
   const words={1:"170-210",2:"210-250",3:"240-280",4:"270-320",5:"300-350"}[level];
   const prompt=`You write the daily ${LANG.en} reading for one adult learner who reads for about 10 minutes each morning.
-Her level: ${LDESC[level]}.
+Her level: ${LANG.levels?"CEFR "+LEVELS[level]+(level<=2?" (beginner: very short simple sentences, present tense, the most common everyday and travel words)":""):LDESC[level]}.
 Her interests: music, food, fashion, culture of ${LANG.en}-speaking countries, animals, interior design. She has two cats.
 Today's theme: ${THEMES[theme].fr} (${theme}). Format: ${KDESC[kind]}.
 Write ${words} words of natural, correct, modern ${LANG.en} in 4 or 5 short paragraphs, with a short catchy title. Facts must be accurate; if unsure about a detail, leave it out. Use one useful grammar structure slightly above her level at least twice.
@@ -614,7 +614,7 @@ function wordSheet(k,en,fr,enS,actions){
    <p class="sen" id="sen">${en?esc(en):'<span class="sub" style="font:400 16px var(--sans)">'+(SAMPLE?T.translating:T.notInGloss)+"</span>"}</p>
    ${fr?`<p class="lab">${T.theSentence}</p><p class="sfr">${esc(fr)}</p><p class="sentxt">${esc(enS||"")}</p>`:""}
    <div class="srow" id="srow">${actions}</div>`}
-function readerActions(k){const v=S.vocab[k];const wr=`<a class="btn sm" href="https://www.wordreference.com/${LANG.wr}/${encodeURIComponent(k)}" target="_blank" rel="noopener">WordReference</a>`;
+function readerActions(k){const v=S.vocab[k];const wr=`<a class="btn sm" href="${LANG.wr?"https://www.wordreference.com/"+LANG.wr+"/"+encodeURIComponent(k):"https://en.wiktionary.org/wiki/"+encodeURIComponent(k)+"#"+LANG.en}" target="_blank" rel="noopener">${LANG.wr?"WordReference":"Wiktionary"}</a>`;
   if(v&&!v.del)return`<span class="ok-badge"><span style="width:18px;height:18px;display:inline-grid">${ICK}</span>${v.st==="known"?T.inKnown:T.inLearn}</span><span style="flex:1"></span><button class="btn sm" data-unsave="${esc(k)}">${T.remove}</button>`;
   return`<button class="btn sm pri" data-save="${esc(k)}">${T.addWords}</button>${wr}`}
 async function onWord(el){
