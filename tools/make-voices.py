@@ -36,7 +36,7 @@ def main():
                 return
             for attempt in range(3):
                 try:
-                    await asyncio.wait_for(edge_tts.Communicate(text, voice, rate=RATE).save(tmp), 45)
+                    await asyncio.wait_for(edge_tts.Communicate(text, voice, rate=RATE).save(tmp), 30)
                     if os.path.getsize(tmp) < 500: raise RuntimeError("empty clip")
                     break
                 except Exception as e:
@@ -46,8 +46,11 @@ def main():
                         return
                     await asyncio.sleep(3 * (attempt + 1))
             if ff:  # smaller files without the padding, same quality for speech
-                r = subprocess.run([ff, "-v", "error", "-y", "-i", tmp, "-af", TRIM, "-ac", "1", "-b:a", "32k", dst])
-                if r.returncode == 0: os.remove(tmp)
+                try:
+                    ok = subprocess.run([ff, "-nostdin", "-v", "error", "-y", "-i", tmp, "-af", TRIM, "-ac", "1", "-b:a", "32k", dst], stdin=subprocess.DEVNULL, timeout=60).returncode == 0
+                except Exception:
+                    ok = False
+                if ok: os.remove(tmp)
                 else: os.replace(tmp, dst)
             else:
                 os.replace(tmp, dst)
