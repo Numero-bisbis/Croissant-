@@ -25,6 +25,7 @@ var pl=function(n,one,many){return n>1?many:one};
 
 var UI={
 fr:{
+ progress:"Progrès",bestStreakL:"Meilleure série",daysRead:"Jours de lecture",heatT:"Les 16 dernières semaines",heatRead:"Lu",heatCaught:"Rattrapé",catchT:"Rattrapage",catchSub:"Un jour manqué ? Lis-le dans les 7 jours et ta série continue.",catchBtn:"Lire",noMissed:"Aucun jour manqué cette semaine. Bravo !",caughtToast:function(n){return"Rattrapé ! Série : "+n+" "+pl(n,"jour","jours")},missedN:function(n){return n+" "+pl(n,"jour manqué à rattraper","jours manqués à rattraper")},
  uiLang:"Langue de l'app",uiLangSub:"Menus et boutons en anglais ou en français",uiEnglish:"English",
  both:"Les deux",timer:"Chrono",timerSub:"Temps pour répondre au défi rapide",noTimer:"Sans",
  settings:"Réglages",hello:"Bonjour",evening:"Bonsoir",today:"Aujourd'hui",yesterday:"Hier",yourWeek:"Ta semaine",yourLevel:"Ton niveau",past:"Lectures précédentes",
@@ -81,6 +82,7 @@ fr:{
  fallback:["la maison","manger","beau","le matin","un ami","chanter","vite","la rue","heureux","la fenêtre","lire","la mer"]
 },
 it:{
+ progress:"Progressi",bestStreakL:"Serie migliore",daysRead:"Giorni di lettura",heatT:"Ultime 16 settimane",heatRead:"Letto",heatCaught:"Recuperato",catchT:"Recupera",catchSub:"Hai saltato un giorno? Leggilo entro 7 giorni e la tua serie continua.",catchBtn:"Leggi",noMissed:"Nessun giorno saltato questa settimana. Brava!",caughtToast:function(n){return"Recuperato! Serie: "+n+" "+pl(n,"giorno","giorni")},missedN:function(n){return n+" "+pl(n,"giorno da recuperare","giorni da recuperare")},
  uiLang:"Lingua dell'app",uiLangSub:"Menu e pulsanti in inglese o in italiano",uiEnglish:"English",
  both:"Tutte e due",timer:"Cronometro",timerSub:"Tempo per rispondere nella sfida veloce",noTimer:"No",
  settings:"Impostazioni",hello:"Buongiorno",evening:"Buonasera",today:"Oggi",yesterday:"Ieri",yourWeek:"La tua settimana",yourLevel:"Il tuo livello",past:"Letture precedenti",
@@ -137,6 +139,7 @@ it:{
  fallback:["la casa","mangiare","bello","la mattina","un amico","cantare","presto","la strada","felice","la finestra","leggere","il mare"]
 },
 pt:{
+ progress:"Progresso",bestStreakL:"Melhor sequência",daysRead:"Dias de leitura",heatT:"Últimas 16 semanas",heatRead:"Lido",heatCaught:"Recuperado",catchT:"Recuperar",catchSub:"Perdeu um dia? Leia em até 7 dias e sua sequência continua.",catchBtn:"Ler",noMissed:"Nenhum dia perdido esta semana. Muito bem!",caughtToast:function(n){return"Recuperado! Sequência: "+n+" "+pl(n,"dia","dias")},missedN:function(n){return n+" "+pl(n,"dia para recuperar","dias para recuperar")},
  uiLang:"Idioma do app",uiLangSub:"Menus e botões em inglês ou em português",uiEnglish:"English",
  both:"As duas",timer:"Cronômetro",timerSub:"Tempo para responder no desafio rápido",noTimer:"Sem",
  settings:"Ajustes",hello:"Bom dia",evening:"Boa noite",today:"Hoje",yesterday:"Ontem",yourWeek:"Sua semana",yourLevel:"Seu nível",past:"Leituras anteriores",
@@ -193,6 +196,7 @@ pt:{
  fallback:["a casa","comer","bonito","a manhã","um amigo","cantar","rápido","a rua","feliz","a janela","ler","o mar"]
 },
 de:{
+ progress:"Fortschritt",bestStreakL:"Beste Serie",daysRead:"Lesetage",heatT:"Die letzten 16 Wochen",heatRead:"Gelesen",heatCaught:"Nachgeholt",catchT:"Nachholen",catchSub:"Einen Tag verpasst? Lies ihn innerhalb von 7 Tagen, dann bleibt deine Serie bestehen.",catchBtn:"Lesen",noMissed:"Diese Woche keinen Tag verpasst. Super!",caughtToast:function(n){return"Nachgeholt! Serie: "+n+" "+pl(n,"Tag","Tage")},missedN:function(n){return n+" "+pl(n,"verpasster Tag zum Nachholen","verpasste Tage zum Nachholen")},
  uiLang:"App-Sprache",uiLangSub:"Menüs und Tasten auf Englisch oder auf Deutsch",uiEnglish:"English",
  both:"Beide",timer:"Timer",timerSub:"Zeit zum Antworten im Blitz-Quiz",noTimer:"Aus",
  settings:"Einstellungen",hello:"Guten Morgen",evening:"Guten Abend",today:"Heute",yesterday:"Gestern",yourWeek:"Deine Woche",yourLevel:"Dein Niveau",past:"Frühere Texte",
@@ -249,6 +253,7 @@ de:{
  fallback:["das Haus","essen","schön","der Morgen","ein Freund","singen","schnell","die Straße","glücklich","das Fenster","lesen","das Meer"]
 },
 fi:{
+ progress:"Edistyminen",bestStreakL:"Paras putki",daysRead:"Lukupäiviä",heatT:"Viimeiset 16 viikkoa",heatRead:"Luettu",heatCaught:"Kurottu kiinni",catchT:"Kiinnikuronta",catchSub:"Jäikö päivä väliin? Lue se 7 päivän sisällä, niin putkesi jatkuu.",catchBtn:"Lue",noMissed:"Ei väliin jääneitä päiviä tällä viikolla. Hienoa!",caughtToast:function(n){return"Kiinni kurottu! Putki: "+n+" "+pl(n,"päivä","päivää")},missedN:function(n){return n+" "+pl(n,"väliin jäänyt päivä","väliin jäänyttä päivää")},
  uiLang:"Sovelluksen kieli",uiLangSub:"Valikot ja painikkeet englanniksi tai suomeksi",uiEnglish:"English",
  both:"Molemmat",timer:"Ajastin",timerSub:"Vastausaika pikahaasteessa",noTimer:"Ei",
  settings:"Asetukset",hello:"Huomenta",evening:"Hyvää iltaa",today:"Tänään",yesterday:"Eilen",yourWeek:"Viikkosi",yourLevel:"Tasosi",past:"Aiemmat tekstit",
@@ -305,6 +310,7 @@ fi:{
  fallback:["talo","syödä","kaunis","aamu","ystävä","laulaa","nopeasti","katu","onnellinen","ikkuna","lukea","meri"]
 },
 da:{
+ progress:"Fremskridt",bestStreakL:"Bedste stime",daysRead:"Læsedage",heatT:"De sidste 16 uger",heatRead:"Læst",heatCaught:"Indhentet",catchT:"Indhent",catchSub:"Gik du glip af en dag? Læs den inden for 7 dage, så holder din stime.",catchBtn:"Læs",noMissed:"Ingen glemte dage i denne uge. Flot!",caughtToast:function(n){return"Indhentet! Stime: "+n+" "+pl(n,"dag","dage")},missedN:function(n){return n+" "+pl(n,"glemt dag at indhente","glemte dage at indhente")},
  uiLang:"Appens sprog",uiLangSub:"Menuer og knapper på engelsk eller dansk",uiEnglish:"English",
  both:"Begge",timer:"Timer",timerSub:"Tid til at svare i lynquizzen",noTimer:"Fra",
  settings:"Indstillinger",hello:"Godmorgen",evening:"God aften",today:"I dag",yesterday:"I går",yourWeek:"Din uge",yourLevel:"Dit niveau",past:"Tidligere tekster",
@@ -363,6 +369,7 @@ da:{
 
 /* English interface (Settings › App language). Spoken phrases and quiz distractor words stay in the learning language. */
 function UI_EN(L){var n=L.en;return{
+ progress:"Progress",bestStreakL:"Best streak",daysRead:"Days read",heatT:"Last 16 weeks",heatRead:"Read",heatCaught:"Caught up",catchT:"Catch up",catchSub:"Missed a day? Read it within 7 days and your streak stays alive.",catchBtn:"Read",noMissed:"No missed days this week. Well done!",caughtToast:function(n){return"Caught up! Streak: "+n+" "+pl(n,"day","days")},missedN:function(n){return n+" missed "+pl(n,"day","days")+" to catch up"},
  both:"Both",timer:"Timer",timerSub:"Time to answer in the speed quiz",noTimer:"Off",
  settings:"Settings",hello:"Good morning",evening:"Good evening",today:"Today",yesterday:"Yesterday",yourWeek:"Your week",yourLevel:"Your level",past:"Past readings",
  myWords:"My words",learn:"To learn",known:"Learned",search:"Search",play:"Play",tabWords:"Words",
