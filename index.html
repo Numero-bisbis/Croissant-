@@ -37,7 +37,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 a{color:var(--acc)}
 [hidden]{display:none!important}
 .view{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(120px + env(safe-area-inset-bottom))}
-.hdr{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.hdr{display:flex;align-items:center;gap:10px;margin-bottom:4px;min-height:44px}
 .hdr .brand{font:700 18px var(--display);letter-spacing:-.02em}
 .hdr .sp{flex:1}
 .date{margin:0;color:var(--sub);font-size:15px;font-weight:600;text-transform:capitalize}
@@ -70,6 +70,25 @@ h2.sec .more{margin-left:auto;font:600 15px var(--sans);color:var(--acc);letter-
 .week .on .dot{background:var(--brand)}
 .week .today .dot{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
 .week .today{color:var(--ink)}
+.week .miss .dot{background:transparent;box-shadow:inset 0 0 0 2px var(--acc);color:var(--acc);font:700 18px var(--sans)}
+.week .miss{color:var(--acc);cursor:pointer}
+.week .cu .dot{background:color-mix(in srgb,#FF9A3C 55%,#fff)}
+.catchline{display:flex;align-items:center;gap:6px;width:100%;margin-top:14px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);font-weight:600;font-size:15px;text-align:left}
+.catchline .chev{margin-left:auto}
+.pstats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pstat{display:flex;flex-direction:column;gap:2px;padding:16px}
+.pstat .pic{font-size:22px}
+.pstat b{font:800 32px/1.1 var(--display);letter-spacing:-.03em;margin-top:6px}
+.pstat span:last-child{font-size:14px;color:var(--sub);font-weight:500}
+.catch .crow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border-top:.5px solid var(--sep);text-align:left}
+.catch .crow:first-of-type{border-top:0}
+.catch .crow .cd{flex:1;text-transform:capitalize}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;justify-content:space-between}
+.heat i{width:15px;height:15px;border-radius:4px;background:var(--fill)}
+.heat i.rd{background:var(--brand)}.heat i.cu{background:color-mix(in srgb,#FF9A3C 45%,var(--card));box-shadow:inset 0 0 0 1.5px var(--brand)}.heat i.st{background:color-mix(in srgb,#FF9A3C 22%,var(--card))}.heat i.fut{opacity:.35}.heat i.now{box-shadow:0 0 0 2px var(--acc)}
+.hleg{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--sub);font-weight:500}
+.hleg span{display:inline-flex;align-items:center;gap:6px}.hleg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.hleg i.rd{background:var(--brand)}.hleg i.cu{background:color-mix(in srgb,#FF9A3C 45%,var(--card));box-shadow:inset 0 0 0 1.5px var(--brand)}.hleg i.st{background:color-mix(in srgb,#FF9A3C 22%,var(--card))}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px;padding-top:16px;border-top:.5px solid var(--sep)}
 .kpi b{display:block;font:800 26px/1.1 var(--display);letter-spacing:-.03em}
 .kpi span{font-size:13px;color:var(--sub);font-weight:500}
@@ -301,9 +320,8 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:0;background:var(-
 <body>
 
 <section id="v-today" class="view">
-  <div class="hdr"><span id="appIcon"></span><span class="brand">Coffee Lingo</span><button class="langchip" id="langBtn"></button><span class="sp"></span><button class="iconbtn" id="setBtn" data-ta="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
+  <div class="hdr"><p class="date" id="todayDate"></p><span class="sp"></span><button class="langchip" id="langBtn"></button><button class="iconbtn" id="setBtn" data-ta="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
   <div id="installBanner"></div>
-  <p class="date" id="todayDate"></p>
   <h1 class="lt" id="hello"></h1>
   <article class="hero" id="hero"></article>
   <h2 class="sec" data-t="yourWeek"></h2>
@@ -313,6 +331,11 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:0;background:var(-
   <div class="card" id="levelCard"></div>
   <h2 class="sec" data-t="past"></h2>
   <div class="list" id="archive"></div>
+</section>
+
+<section id="v-progress" class="view" hidden>
+  <h1 class="lt" data-t="progress"></h1>
+  <div id="progBody"></div>
 </section>
 
 <section id="v-read" class="view read" hidden>
@@ -349,6 +372,7 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:0;background:var(-
   <button data-tab="today" aria-current="page"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.3" fill="currentColor"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span data-t="today"></span></button>
   <button data-tab="words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 8h6"/></svg><span data-t="tabWords"></span></button>
   <button data-tab="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3.5" y="6.5" width="12" height="15" rx="2.5" transform="rotate(-8 9.5 14)"/><path d="M11 3.6l7.3 1a2.5 2.5 0 0 1 2.1 2.8l-1.6 11.5"/></svg><span data-t="play"></span></button>
+  <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg><span data-t="progress"></span></button>
 </nav>
 
 <div class="scrim" id="scrim"></div>
@@ -541,10 +565,26 @@ async function enableNotif(on){
 
 /* ---------- navigation ---------- */
 let tab="today";
-function show(v){for(const id of["today","read","words","play"])$("#v-"+id).hidden=id!==v;$("#tabs").hidden=v==="read";if(v!=="read")stopReading();window.scrollTo(0,0)}
+function show(v){for(const id of["today","read","words","play","progress"])$("#v-"+id).hidden=id!==v;$("#tabs").hidden=v==="read";if(v!=="read")stopReading();window.scrollTo(0,0)}
 function setTab(t){tab=t;for(const b of document.querySelectorAll("#tabs button")){if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}show(t);renderAll()}
-function renderAll(){if(tab==="today")renderToday();else if(tab==="words")renderWords();else if(tab==="play")renderPlay()}
+function renderAll(){if(tab==="today")renderToday();else if(tab==="words")renderWords();else if(tab==="play")renderPlay();else if(tab==="progress")renderProgress()}
 const vocabList=st=>Object.values(S.vocab).filter(v=>!v.del&&(!st||(v.st||"learn")===st));
+const doneDays=()=>Object.keys(S.history).filter(k=>S.history[k].done).sort();
+function bestStreak(){let best=0,run=0,prev=null;for(const k of doneDays()){run=prev&&addDays(prev,1)===k?run+1:1;best=Math.max(best,run);prev=k}return best}
+/* days in the last 7 (not today) that were not read, counted from the first day the app was used */
+function missedDays(){const ks=Object.keys(S.history).sort(),first=ks[0];if(!first)return[];const t=today(),out=[];for(let i=1;i<=7;i++){const k=addDays(t,-i);if(k<first)break;if(!(S.history[k]||{}).done)out.push(k)}return out}
+function startDay(d){let p=pieceFor(d);if(!p){const b=pickBundled(d);S.pieces[d]={ref:b.id};save();p=fromBundled(b)}openReader(p,d)}
+function renderProgress(){
+  const st=streak(),best=Math.max(bestStreak(),st),dr=doneDays().length,nl=vocabList("learn").length,nk=vocabList("known").length,miss=missedDays(),t=today();
+  const stat=(n,l,ic)=>`<div class="card pstat"><span class="pic">${ic}</span><b>${n}</b><span>${l}</span></div>`;
+  const cells=[];
+  for(let i=0;i<7*16;i++){const k=addDays(addDays(t,-((new Date().getDay()+6)%7)),i-7*15);const h=S.history[k];const cls=k>t?"fut":h&&h.done?(h.caught?"cu":"rd"):h?"st":"";cells.push(`<i class="${cls}${k===t?" now":""}" title="${esc(fmtDay(k))}"></i>`)}
+  $("#progBody").innerHTML=`<div class="pstats">${stat(st,T.streak(st),"🔥")}${stat(best,T.bestStreakL,"🏆")}${stat(dr,T.daysRead,"📖")}${stat(nk,T.knownL,"✅")}</div>
+   <h2 class="sec">${T.catchT}</h2>
+   <div class="card catch">${miss.length?`<p class="note" style="margin:0 0 6px">${T.catchSub}</p>${miss.map(k=>`<button class="crow" data-catch="${k}"><span class="cd"><b>${esc(fmtDay(k))}</b></span><span class="btn sm pri">${T.catchBtn}</span></button>`).join("")}`:`<p class="note" style="margin:0">✨ ${T.noMissed}</p>`}</div>
+   <h2 class="sec">${T.heatT}</h2>
+   <div class="card"><div class="heat">${cells.join("")}</div><div class="hleg"><span><i class="rd"></i>${T.heatRead}</span><span><i class="cu"></i>${T.heatCaught}</span><span><i class="st"></i>${T.started}</span></div></div>
+`}
 function streak(){let n=0;const d=new Date();if(!(S.history[dkey(d)]||{}).done)d.setDate(d.getDate()-1);while((S.history[dkey(d)]||{}).done){n++;d.setDate(d.getDate()-1)}return n}
 
 /* ---------- today ---------- */
@@ -563,9 +603,9 @@ function renderToday(){
    ${done?`<span class="done"><span style="width:20px;height:20px;display:inline-grid">${ICK}</span>${T.doneToday}</span>`:""}
    <button class="btn go" id="startBtn">${done?T.reread:T.start}</button>`;
   const days=[0,1,2,3,4,5,6].map(i=>new Intl.DateTimeFormat(UI_LOC,{weekday:"narrow"}).format(new Date(2024,0,1+i)).toUpperCase()),dow=(new Date().getDay()+6)%7;
-  const week=days.map((l,i)=>{const k=addDays(t,i-dow);const on=(S.history[k]||{}).done;return`<div class="d${on?" on":""}${k===t?" today":""}"><span class="dot">${on?`<span style="width:16px;height:16px;display:inline-grid">${ICK}</span>`:""}</span>${l}</div>`}).join("");
+  const missSet=new Set(missedDays());const week=[6,5,4,3,2,1,0].map(b=>{const k=addDays(t,-b),l=days[(dow-b+7)%7];const h=S.history[k]||{},on=h.done,ms=missSet.has(k);return`<div class="d${on?" on":""}${h.caught?" cu":""}${ms?" miss":""}${k===t?" today":""}"${ms?` data-catch="${k}" role="button"`:""}><span class="dot">${on?`<span style="width:16px;height:16px;display:inline-grid">${ICK}</span>`:ms?"+":""}</span>${l}</div>`}).join("");
   const st=streak(),nl=vocabList("learn").length,nk=vocabList("known").length;
-  $("#weekCard").innerHTML=`<div class="week">${week}</div><div class="kpis"><div class="kpi"><b>${st}</b><span>${T.streak(st)}</span></div><div class="kpi"><b>${nl}</b><span>${T.toLearn}</span></div><div class="kpi"><b>${nk}</b><span>${T.knownL}</span></div></div>`;
+  $("#weekCard").innerHTML=`<div class="week">${week}</div>${missSet.size?`<button class="catchline" id="catchGo">↺ ${T.missedN(missSet.size)}<span class="chev">›</span></button>`:""}<div class="kpis"><div class="kpi"><b>${st}</b><span>${T.streak(st)}</span></div><div class="kpi"><b>${nl}</b><span>${T.toLearn}</span></div><div class="kpi"><b>${nk}</b><span>${T.knownL}</span></div></div>`;
   $("#promo").innerHTML=nl+nk>=4?`<button class="card promo" id="promoBtn"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span><span class="t1">${T.reviseT}</span><span class="t2">${T.reviseS(nl)}</span></span><span class="chev">›</span></button>`:"";
   $("#levelCard").innerHTML=`<div class="lvl"><span class="name">${LEVELS[S.level]}</span><div class="steps">${[1,2,3,4,5].map(i=>`<i class="${i<=S.level?"on":""}"></i>`).join("")}</div></div><p class="note">${T.levelNote}</p>`;
   const past=Object.entries(S.history).filter(([k,v])=>k!==t&&v.title).sort((a,b)=>a[0]<b[0]?1:-1).slice(0,30);
@@ -629,7 +669,7 @@ async function loadWikiPhoto(title,ini){const a=$("#avatar");if(!a)return;a.text
 function rateMsg(r){return T.rateMsg[r](LEVELS[S.level])}
 function rate(r){const d=cur.d,h=S.history[d];if(!h)return;
   if(d===today()){if(h.base==null)h.base=S.level;S.level=clamp(h.base+{easy:1,right:0,hard:-1}[r],1,5);S.profT=Date.now()}
-  const first=!h.done;h.rating=r;h.done=true;h.t=Date.now();save();pushProfile();buzz(15);
+  const first=!h.done;h.rating=r;h.done=true;h.t=Date.now();if(first&&d<today()){h.caught=true;setTimeout(()=>toast(T.caughtToast(streak())),400)}save();pushProfile();buzz(15);
   for(const b of document.querySelectorAll("#rate button"))b.setAttribute("aria-pressed",b.dataset.r===r);
   $("#rmsg").textContent=rateMsg(r);if(first&&d===today())confetti();prefetch()}
 let prefetching=false;
@@ -806,15 +846,18 @@ function applyStatic(){document.documentElement.lang=LANG_CODE;document.title="C
   const lb=$("#langBtn");lb.textContent=LANG.flag;lb.setAttribute("aria-label",T.language+" · "+LANG.name)}
 /* ---------- events ---------- */
 applyStatic();
-$("#appIcon").innerHTML=appIcon(36);
+{const ai=$("#appIcon");if(ai)ai.innerHTML=appIcon(36)};
 $("#langBtn").addEventListener("click",openSettings);
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b){buzz(5);setTab(b.dataset.tab)}});
 $("#v-today").addEventListener("click",e=>{
   if(e.target.closest("#startBtn"))startToday();
   else if(e.target.closest("#promoBtn"))setTab("play");
+  else if(e.target.closest("#catchGo"))setTab("progress");
+  else if(e.target.closest("[data-catch]"))startDay(e.target.closest("[data-catch]").dataset.catch);
   else if(e.target.closest("#setBtn"))openSettings();
   else if(e.target.closest("#bannerX")){S.bannerOff=true;save();renderToday()}
   else{const b=e.target.closest("[data-day]");if(b){const p=pieceFor(b.dataset.day);if(p)openReader(p,b.dataset.day);else toast(T.notAvailable)}}});
+$("#v-progress").addEventListener("click",e=>{const c=e.target.closest("[data-catch]");if(c)startDay(c.dataset.catch)});
 $("#backBtn").addEventListener("click",()=>{if(genCtl){try{genCtl.abort()}catch(e){}}closeSheet();setTab("today")});
 $("#listenBtn").addEventListener("click",listenAll);
 addEventListener("scroll",onScroll,{passive:true});
