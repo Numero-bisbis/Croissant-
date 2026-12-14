@@ -1,12 +1,15 @@
 /* Coffee Lingo (formerly Croissant) service worker: offline app shell + daily reminder notifications */
-const V="croissant-v3.7.0";
+const V="croissant-v3.8.0";
 const SHELL=["./","index.html","i18n.js","topics.js","content.js","content-it.js","content-pt.js","content-de.js","content-fi.js","content-da.js","config.js","manifest.webmanifest","icons/icon.svg","icons/icon-192.png","icons/apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("croissant-v")&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
-  // voice clips: let the browser load them directly (media range requests), its own cache keeps them
-  if(u.origin===location.origin&&/\/audio\/.+\.mp3$/.test(u.pathname))return;
+  // voice clips: online, the browser loads them directly (media range requests).
+  // Offline, today's clips come from the "croissant-audio" cache the app fills, answering range requests too.
+  if(u.origin===location.origin&&/\/audio\/.+\.mp3$/.test(u.pathname)){
+    if(self.navigator.onLine!==false)return;
+    e.respondWith(caches.open("croissant-audio").then(c=>c.match(u.href)).then(m=>m?ranged(r,m):Response.error()));return}
   if(u.origin===location.origin){
     // network first for app files so updates arrive quickly; cache fallback offline
     e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r).then(m=>m||caches.match("index.html"))));
@@ -14,6 +17,9 @@ self.addEventListener("fetch",e=>{
     e.respondWith(caches.open(V+"-x").then(c=>c.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok||res.type==="opaque")c.put(r,res.clone());return res}))));
   }
 });
+async function ranged(req,res){const rg=req.headers.get("range");if(!rg)return res;const buf=await res.arrayBuffer(),n=buf.byteLength;const m=/bytes=(\d*)-(\d*)/.exec(rg)||[];
+  let a=m[1]?+m[1]:0,b=m[2]?+m[2]:n-1;if(!m[1]&&m[2]){a=Math.max(0,n-+m[2]);b=n-1}b=Math.min(b,n-1);
+  return new Response(buf.slice(a,b+1),{status:206,headers:{"content-type":"audio/mpeg","content-range":`bytes ${a}-${b}/${n}`,"content-length":String(b-a+1),"accept-ranges":"bytes"}})}
 const pad=n=>String(n).padStart(2,"0");
 const dkey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 self.addEventListener("push",e=>{

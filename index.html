@@ -89,6 +89,10 @@ h2.sec .more{margin-left:auto;font:600 15px var(--sans);color:var(--acc);letter-
 .hleg{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--sub);font-weight:500}
 .hleg span{display:inline-flex;align-items:center;gap:6px}.hleg i{width:12px;height:12px;border-radius:3px;display:inline-block}
 .hleg i.rd{background:var(--brand)}.hleg i.cu{background:color-mix(in srgb,#FF9A3C 45%,var(--card));box-shadow:inset 0 0 0 1.5px var(--brand)}.hleg i.st{background:color-mix(in srgb,#FF9A3C 22%,var(--card))}
+.recap{position:relative;margin-bottom:16px;background:linear-gradient(140deg,color-mix(in srgb,#FFC94D 22%,var(--card)),var(--card) 70%)}
+.recap .rt{margin:0;font:800 20px var(--display);letter-spacing:-.02em}.recap .rm{margin:4px 0 0;color:var(--sub);font-size:15px}
+.recap .x{position:absolute;top:10px;right:10px;width:34px;height:34px}
+.recap .kpis{border-top:.5px solid var(--sep)}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px;padding-top:16px;border-top:.5px solid var(--sep)}
 .kpi b{display:block;font:800 26px/1.1 var(--display);letter-spacing:-.03em}
 .kpi span{font-size:13px;color:var(--sub);font-weight:500}
@@ -133,7 +137,12 @@ h2.sec .more{margin-left:auto;font:600 15px var(--sans);color:var(--acc);letter-
 .w{border-radius:6px;padding:1px 0;transition:background .15s,color .15s}
 .w.saved{background-image:linear-gradient(transparent 88%,light-dark(rgba(255,154,60,.55),rgba(255,159,46,.6)) 88%)}
 .s.on{background:var(--hl);border-radius:4px;box-shadow:0 0 0 3px var(--hl)}
+.s.speaking{background:light-dark(rgba(255,201,77,.38),rgba(255,201,77,.25));border-radius:5px;box-shadow:0 0 0 3px light-dark(rgba(255,201,77,.38),rgba(255,201,77,.25));transition:background .25s}
 .w.tap{background:var(--acc2);color:#fff;box-shadow:0 0 0 2px var(--acc2)}
+.btn.mic.on{background:#FF3B30;color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,59,48,.18)}}
+.sayres{margin:0 0 10px;font-size:15px;line-height:1.45;color:var(--sub)}.sayres b.g{color:var(--good)}.sayres b.m{color:#E8A400}.sayres b.l{color:var(--bad)}.sayres .said{font-style:italic}
+#sfr .ok{color:var(--good)}#sfr .miss{color:var(--bad);text-decoration:underline dotted}
 .gram .t{font:700 18px var(--display);margin:0 0 6px;letter-spacing:-.015em}
 .gram p{margin:0 0 10px}
 .gram .ex{font-family:var(--serif);font-size:19px;margin:0;padding:12px 14px;background:var(--card2);border-radius:14px}
@@ -323,6 +332,7 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:0;background:var(-
   <div class="hdr"><p class="date" id="todayDate"></p><span class="sp"></span><button class="langchip" id="langBtn"></button><button class="iconbtn" id="setBtn" data-ta="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
   <div id="installBanner"></div>
   <h1 class="lt" id="hello"></h1>
+  <div id="recap"></div>
   <article class="hero" id="hero"></article>
   <h2 class="sec" data-t="yourWeek"></h2>
   <div class="card" id="weekCard"></div>
@@ -352,6 +362,7 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:0;background:var(-
 
 <section id="v-play" class="view" hidden>
   <h1 class="lt" data-t="play"></h1>
+  <div id="dueCard"></div>
   <div class="modes" id="modes">
     <button class="mode m1" data-m="flash" aria-pressed="true"><span class="mi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="13" height="15" rx="3"/><path d="M8 3h10a3 3 0 0 1 3 3v12"/></svg></span><span class="sel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b data-t="flash"></b><span data-t="flashSub"></span></button>
     <button class="mode m2" data-m="speed" aria-pressed="false"><span class="mi"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="sel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b data-t="speed"></b><span data-t="speedSub"></span></button>
@@ -478,7 +489,7 @@ const cyrb53=(str,seed=0)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=
   h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
 const clipKey=t=>cyrb53(String(t).normalize("NFC").replace(/\s+/g," ").trim()).toString(36);
 let CLIPS=null;const AU=new Audio();AU.preload="auto";
-if(LANG.nv)fetch("audio/"+LANG.nv+"/have.txt").then(r=>r.ok?r.text():"").then(t=>{if(t&&!/^\s*</.test(t))CLIPS=new Set(t.split(/\s+/).filter(Boolean))}).catch(()=>{});
+if(LANG.nv)fetch("audio/"+LANG.nv+"/have.txt").then(r=>r.ok?r.text():"").then(t=>{if(t&&!/^\s*</.test(t)){CLIPS=new Set(t.split(/\s+/).filter(Boolean));setTimeout(()=>{try{const d=today();const p=pieceFor(d)||(()=>{const b=pickBundled(d);S.pieces[d]={ref:b.id};save();return fromBundled(b)})();prefetchClips(p)}catch(e){}},2500)}}).catch(()=>{});
 const useHuman=()=>S.vsrc!=="device";
 const hasClip=t=>!!(CLIPS&&useHuman()&&CLIPS.has(clipKey(t)));
 function playClip(text,onEnd){if(!hasClip(text))return false;
@@ -489,12 +500,21 @@ function playClip(text,onEnd){if(!hasClip(text))return false;
   const pr=AU.play();if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name==="AbortError")return;fb()});return true}
 function stopAudio(){AU.onended=AU.onerror=null;try{AU.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 function say(text,onEnd){return playClip(text,onEnd)||synthSpeak(text,onEnd)}
+/* offline: store today's sentence and word clips so the reading can be heard without a connection */
+async function prefetchClips(p){try{if(!p||!LANG.nv||!("caches"in window)||!CLIPS||(navigator.connection&&navigator.connection.saveData))return;
+  const keys=new Set();for(const pp of p.paras)for(const s of pp){keys.add(clipKey(s[0]));for(const tok of s[0].match(WRE)||[])keys.add(clipKey(lookup(tok,p).w))}
+  const want=[...keys].filter(k=>CLIPS.has(k)).map(k=>new URL("audio/"+LANG.nv+"/"+k+".mp3",location.href).href);
+  const c=await caches.open("croissant-audio");const have=new Set((await c.keys()).map(r=>r.url));
+  const old=(await c.keys()).filter(r=>!want.includes(r.url)&&r.url.includes("/"+LANG.nv+"/"));if(old.length>600)for(const r of old.slice(0,old.length-600))await c.delete(r);
+  const todo=want.filter(u=>!have.has(u));let i=0;const worker=async()=>{while(i<todo.length){const u=todo[i++];try{const r=await fetch(u);if(r.ok)await c.put(u,r)}catch(e){}}};
+  await Promise.all([worker(),worker(),worker(),worker()])}catch(e){}}
 async function speak(text){if(TTS&&!hasClip(text)){try{await TTS.speak(text,{language:LANG_CODE});return}catch(e){if(e&&e.code==="not_granted")TTS=null;else return}}if(!say(text))toast(T.audioNA)}
 function setListen(){const b=$("#listenBtn");b.innerHTML=reading?'<svg width="14" height="14" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg>'+T.stop:ISPK.replace('width="20" height="20"','width="17" height="17"')+T.listen}
-function stopReading(){if(reading){try{if(TTS)TTS.stop()}catch(e){}stopAudio();reading=false}}
+function stopReading(){if(reading){try{if(TTS)TTS.stop()}catch(e){}stopAudio();reading=false;for(const e of document.querySelectorAll("#text .s.speaking"))e.classList.remove("speaking")}}
 async function listenAll(){if(!cur)return;if(reading){stopReading();setListen();return}
   const sents=cur.p.paras.flat().map(s=>s[0]);
-  if(CLIPS&&useHuman()&&sents.some(hasClip)){reading=true;setListen();let i=0;const next=()=>{if(!reading)return;if(i>=sents.length){reading=false;setListen();return}const t=sents[i++];if(!say(t,next))next()};next();return}
+  if(!TTS||(CLIPS&&useHuman()&&sents.some(hasClip))){const els=[...document.querySelectorAll("#text .s")];const hl=j=>{els.forEach((e,x)=>e.classList.toggle("speaking",x===j));const el=els[j];if(el){const r=el.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-120)el.scrollIntoView({block:"center",behavior:"smooth"})}};
+    reading=true;setListen();let i=0;const next=()=>{if(!reading){hl(-1);return}if(i>=sents.length){reading=false;hl(-1);setListen();return}hl(i);const t=sents[i++];if(!say(t,next)){reading=false;hl(-1);setListen();toast(T.audioNA)}};next();return}
   const lines=cur.p.paras.map(pp=>pp.map(s=>s[0]).join(" "));
   if(TTS){reading=true;setListen();try{await TTS.speak(lines.map(text=>({text,language:LANG_CODE})))}catch(e){if(e&&e.code==="not_granted")TTS=null}reading=false;setListen();if(TTS)return}
   if(synthSpeak(lines.join(" "),()=>{reading=false;setListen()})){reading=true;setListen()}else toast(T.audioNA)}
@@ -574,12 +594,17 @@ function bestStreak(){let best=0,run=0,prev=null;for(const k of doneDays()){run=
 /* days in the last 7 (not today) that were not read, counted from the first day the app was used */
 function missedDays(){const ks=Object.keys(S.history).sort(),first=ks[0];if(!first)return[];const t=today(),out=[];for(let i=1;i<=7;i++){const k=addDays(t,-i);if(k<first)break;if(!(S.history[k]||{}).done)out.push(k)}return out}
 function startDay(d){let p=pieceFor(d);if(!p){const b=pickBundled(d);S.pieces[d]={ref:b.id};save();p=fromBundled(b)}openReader(p,d)}
+function weekStats(end){const days=[0,1,2,3,4,5,6].map(i=>addDays(end,-i));const read=days.filter(k=>(S.history[k]||{}).done).length;const from=days[6];
+  const words=Object.values(S.vocab).filter(v=>!v.del&&v.d&&v.d>=from&&v.d<=end).length;return{read,words,streak:streak()}}
+function recapHTML(close){const w=weekStats(today());const tile=(n,l)=>`<div class="kpi"><b>${n}</b><span>${l}</span></div>`;
+  return`<div class="card recap">${close?`<button class="iconbtn x" id="recapX" aria-label="${T.close}"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button>`:""}<p class="rt">☕ ${close?T.recapT:T.thisWeek}</p><p class="rm">${T.recapMsg(w.read)}</p><div class="kpis" style="margin-top:12px">${tile(w.read+"/7",T.recapDays)}${tile(w.words,T.recapWords)}${tile(w.streak,T.streak(w.streak))}</div></div>`}
+const recapWeek=()=>{const d=new Date(),dow=d.getDay();return dow===0||dow===1?addDays(today(),dow===0?0:-1):null};
 function renderProgress(){
   const st=streak(),best=Math.max(bestStreak(),st),dr=doneDays().length,nl=vocabList("learn").length,nk=vocabList("known").length,miss=missedDays(),t=today();
   const stat=(n,l,ic)=>`<div class="card pstat"><span class="pic">${ic}</span><b>${n}</b><span>${l}</span></div>`;
   const cells=[];
   for(let i=0;i<7*16;i++){const k=addDays(addDays(t,-((new Date().getDay()+6)%7)),i-7*15);const h=S.history[k];const cls=k>t?"fut":h&&h.done?(h.caught?"cu":"rd"):h?"st":"";cells.push(`<i class="${cls}${k===t?" now":""}" title="${esc(fmtDay(k))}"></i>`)}
-  $("#progBody").innerHTML=`<div class="pstats">${stat(st,T.streak(st),"🔥")}${stat(best,T.bestStreakL,"🏆")}${stat(dr,T.daysRead,"📖")}${stat(nk,T.knownL,"✅")}</div>
+  $("#progBody").innerHTML=`${recapHTML(false)}<div class="pstats" style="margin-top:12px">${stat(st,T.streak(st),"🔥")}${stat(best,T.bestStreakL,"🏆")}${stat(dr,T.daysRead,"📖")}${stat(nk,T.knownL,"✅")}</div>
    <h2 class="sec">${T.catchT}</h2>
    <div class="card catch">${miss.length?`<p class="note" style="margin:0 0 6px">${T.catchSub}</p>${miss.map(k=>`<button class="crow" data-catch="${k}"><span class="cd"><b>${esc(fmtDay(k))}</b></span><span class="btn sm pri">${T.catchBtn}</span></button>`).join("")}`:`<p class="note" style="margin:0">✨ ${T.noMissed}</p>`}</div>
    <h2 class="sec">${T.heatT}</h2>
@@ -593,6 +618,7 @@ function renderToday(){
   $("#todayDate").textContent=new Intl.DateTimeFormat(UI_LOC,{weekday:"long",day:"numeric",month:"long"}).format(new Date());
   $("#hello").textContent=h<5||h>=18?T.evening:T.hello;
   $("#installBanner").innerHTML=(!isStandalone()&&!S.bannerOff&&!C)?`<div class="banner">${appIcon(40)}<span><b>${T.installT}</b>${isIOS()?T.installIOS:T.installOther}</span><button class="iconbtn x" id="bannerX" aria-label="${T.close}"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`:"";
+  {const rw=recapWeek();$("#recap").innerHTML=rw&&S.recapSeen!==rw&&Object.keys(S.history).length>=2?recapHTML(true):""}
   const p=pieceFor(t)||(SAMPLE?null:fromBundled(pickBundled(t)));
   const thk=p?p.theme:dayTheme(t),th=THEMES[thk]||THEMES.culture;const done=(S.history[t]||{}).done;
   const hero=$("#hero");hero.style.setProperty("--g",th.g);hero.style.setProperty("--gs",th.s);
@@ -606,7 +632,7 @@ function renderToday(){
   const missSet=new Set(missedDays());const week=[6,5,4,3,2,1,0].map(b=>{const k=addDays(t,-b),l=days[(dow-b+7)%7];const h=S.history[k]||{},on=h.done,ms=missSet.has(k);return`<div class="d${on?" on":""}${h.caught?" cu":""}${ms?" miss":""}${k===t?" today":""}"${ms?` data-catch="${k}" role="button"`:""}><span class="dot">${on?`<span style="width:16px;height:16px;display:inline-grid">${ICK}</span>`:ms?"+":""}</span>${l}</div>`}).join("");
   const st=streak(),nl=vocabList("learn").length,nk=vocabList("known").length;
   $("#weekCard").innerHTML=`<div class="week">${week}</div>${missSet.size?`<button class="catchline" id="catchGo">↺ ${T.missedN(missSet.size)}<span class="chev">›</span></button>`:""}<div class="kpis"><div class="kpi"><b>${st}</b><span>${T.streak(st)}</span></div><div class="kpi"><b>${nl}</b><span>${T.toLearn}</span></div><div class="kpi"><b>${nk}</b><span>${T.knownL}</span></div></div>`;
-  $("#promo").innerHTML=nl+nk>=4?`<button class="card promo" id="promoBtn"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span><span class="t1">${T.reviseT}</span><span class="t2">${T.reviseS(nl)}</span></span><span class="chev">›</span></button>`:"";
+  $("#promo").innerHTML=dueList().length?dueCardHTML():nl+nk>=4?`<button class="card promo" id="promoBtn"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span><span class="t1">${T.reviseT}</span><span class="t2">${T.reviseS(nl)}</span></span><span class="chev">›</span></button>`:"";
   $("#levelCard").innerHTML=`<div class="lvl"><span class="name">${LEVELS[S.level]}</span><div class="steps">${[1,2,3,4,5].map(i=>`<i class="${i<=S.level?"on":""}"></i>`).join("")}</div></div><p class="note">${T.levelNote}</p>`;
   const past=Object.entries(S.history).filter(([k,v])=>k!==t&&v.title).sort((a,b)=>a[0]<b[0]?1:-1).slice(0,30);
   const RL=T.rl;
@@ -679,7 +705,7 @@ function onScroll(){if($("#v-read").hidden)return;const h=document.documentEleme
 
 /* ---------- word sheet ---------- */
 function openSheet(html){$("#sheetBody").innerHTML=html;$("#scrim").classList.add("on");$("#sheet").classList.add("on")}
-function closeSheet(){$("#scrim").classList.remove("on");$("#sheet").classList.remove("on");for(const e of document.querySelectorAll(".w.tap,.s.on"))e.classList.remove("tap","on")}
+function closeSheet(){if(recog){try{recog.abort()}catch(e){}}$("#scrim").classList.remove("on");$("#sheet").classList.remove("on");for(const e of document.querySelectorAll(".w.tap,.s.on"))e.classList.remove("tap","on")}
 let sheetCtx=null;
 function saveWord(k,en,ctx){const old=S.vocab[k];
   if(old&&!old.del){old.seen=(old.seen||1)+1;if(!old.en&&en)old.en=en;old.t=Date.now();save();pushWord(k);return false}
@@ -689,7 +715,8 @@ function removeWord(k){const v=S.vocab[k];if(!v)return;S.vocab[k]=Object.assign(
 function wordSheet(k,en,fr,enS,actions){
   return `<div class="sw"><span class="word">${esc(k)}</span><button class="iconbtn" style="width:46px;height:46px;color:var(--acc)" data-say="${esc(k)}" aria-label="${T.listen}">${ISPK}</button></div>
    <p class="sen" id="sen">${en?esc(en):'<span class="sub" style="font:400 16px var(--sans)">'+(SAMPLE?T.translating:T.notInGloss)+"</span>"}</p>
-   ${fr?`<p class="lab">${T.theSentence}</p><p class="sfr">${esc(fr)}</p><p class="sentxt">${esc(enS||"")}</p>`:""}
+   ${fr?`<p class="lab">${T.theSentence}</p><p class="sfr" id="sfr">${esc(fr)}</p><p class="sentxt">${esc(enS||"")}</p>
+   <div class="srow" style="margin:4px 0 8px"><button class="btn sm" data-say="${esc(fr)}">${ISPK.replace('width="20" height="20"','width="16" height="16"')} ${T.listen}</button><button class="btn sm mic" data-mic="${esc(fr)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> ${T.sayIt}</button></div><p class="sayres" id="sayRes" hidden></p>`:""}
    <div class="srow" id="srow">${actions}</div>`}
 function readerActions(k){const v=S.vocab[k];const wr=`<a class="btn sm" href="${LANG.wr?"https://www.wordreference.com/"+LANG.wr+"/"+encodeURIComponent(k):"https://en.wiktionary.org/wiki/"+encodeURIComponent(k)+"#"+LANG.en}" target="_blank" rel="noopener">${LANG.wr?"WordReference":"Wiktionary"}</a>`;
   if(v&&!v.del)return`<span class="ok-badge"><span style="width:18px;height:18px;display:inline-grid">${ICK}</span>${v.st==="known"?T.inKnown:T.inLearn}</span><span style="flex:1"></span><button class="btn sm" data-unsave="${esc(k)}">${T.remove}</button>`;
@@ -728,8 +755,15 @@ function openVocab(k){const v=S.vocab[k];if(!v)return;sheetCtx={k};
   openSheet(wordSheet(v.w,v.en,v.ex,v.exEn,`<button class="btn sm pri" data-move="${esc(k)}">${v.st==="known"?T.unmark:T.markKnown}</button><button class="btn sm" data-unsave="${esc(k)}">${T.remove}</button>${v.src?`<p class="sub" style="font-size:13px;width:100%;margin:10px 0 0">${esc(T.seenIn(v.src,v.ok||0))}</p>`:""}`))}
 
 /* ---------- play ---------- */
+/* spaced review (Leitner boxes): a right answer pushes the word further out, a wrong one brings it back tomorrow */
+const SRS_DAYS=[1,1,3,7,14,30,60];
+const dueOn=v=>v.next||addDays(v.d||today(),1);
+const dueList=()=>Object.values(S.vocab).filter(v=>!v.del&&v.en&&dueOn(v)<=today());
+function srs(k,ok){if(!G||G.srs.has(k))return;G.srs.add(k);const v=S.vocab[k];if(!v)return;v.box=ok?Math.min((v.box||0)+1,6):0;v.next=addDays(today(),SRS_DAYS[v.box])}
+function startDue(){const d=dueList();if(!d.length){toast(T.dueNone);return}startGame({deck:shuffle(d.map(v=>v.k)).slice(0,20),mode:"flash",dir:"fr"})}
 function deckPool(){return Object.values(S.vocab).filter(v=>!v.del&&v.en&&S.play.src.includes(v.st||"learn"))}
-function renderPlay(){
+function dueCardHTML(){const n=dueList().length;return n?`<button class="card promo due" data-due="1"><span class="ic" style="background:linear-gradient(140deg,#7C5CFF,#4A7DFF)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><span><span class="t1">${T.dueT}</span><span class="t2">${T.dueS(n)}</span></span><span class="chev">›</span></button>`:""}
+function renderPlay(){$("#dueCard").innerHTML=dueCardHTML();
   for(const b of $("#modes").children)b.setAttribute("aria-pressed",b.dataset.m===S.play.mode);
   const srcK=S.play.src.length>1?"both":S.play.src[0];for(const b of $("#srcTog").children){b.setAttribute("aria-pressed",b.dataset.src===srcK);if(b.dataset.src!=="both")b.innerHTML=`<span>${esc(b.dataset.src==="learn"?T.learn:T.known)}</span><small>${vocabList(b.dataset.src).length}</small>`}
   const tm=S.play.timer??7;for(const b of $("#timTog").children)b.setAttribute("aria-pressed",+b.dataset.tm===tm);$("#timerRow").hidden=S.play.mode!=="speed";
@@ -740,11 +774,11 @@ function renderPlay(){
   $("#playBtn").disabled=n<need;
   $("#best").innerHTML=`<div><b>×${S.best.flash||0}</b><span>${T.bestFlash}</span></div><div><b>${S.best.speed||0}</b><span>${T.bestSpeed}</span></div>`}
 let G=null;
-function startGame(){
+function startGame(o){o=o&&o.deck?o:null;
   const pool=deckPool();const n=S.play.n||pool.length;
-  const pri=v=>(v.miss||0)-(v.ok||0)+Math.random()*1.5;
-  const deck=pool.sort((a,b)=>pri(b)-pri(a)).slice(0,n).map(v=>v.k);shuffle(deck);
-  G={mode:S.play.mode,dir:S.play.dir,deck,i:0,total:deck.length,right:[],wrong:[],combo:0,maxCombo:0,score:0,again:[]};
+  const pri=v=>(v.miss||0)-(v.ok||0)+(dueOn(v)<=today()?2:0)+Math.random()*1.5;
+  const deck=o?o.deck:pool.sort((a,b)=>pri(b)-pri(a)).slice(0,n).map(v=>v.k);if(!o)shuffle(deck);
+  G={mode:o?o.mode:S.play.mode,dir:o?o.dir:S.play.dir,deck,i:0,total:deck.length,right:[],wrong:[],combo:0,maxCombo:0,score:0,again:[],srs:new Set(),review:!!o};
   $("#game").hidden=false;document.body.style.overflow="hidden";drawGame()}
 const front=v=>G.dir==="fr"?v.w:(v.en||"—");
 const backTxt=v=>G.dir==="fr"?(v.en||"—"):v.w;
@@ -766,13 +800,14 @@ function drawGame(){
 function flip(){const fc=$("#fc");if(!fc||fc.classList.contains("flip"))return;fc.classList.add("flip");buzz(6);const v=S.vocab[G.deck[G.i]];if(v)speak(v.w)}
 function flashAnswer(ok){const fc=$("#fc");if(!fc||G.busy)return;if(!fc.classList.contains("flip")){flip();return}
   G.busy=true;const k=G.deck[G.i],v=S.vocab[k];
+  srs(k,ok);
   if(ok){v.ok=(v.ok||0)+1;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);if(!G.again.includes(k))G.right.push(k)}else{v.miss=(v.miss||0)+1;G.combo=0;if(!G.wrong.includes(k))G.wrong.push(k);if(!G.again.includes(k)){G.again.push(k);G.deck.push(k);G.total++}}
   v.t=Date.now();save();pushWord(k);buzz(ok?12:[10,40,10]);
   const st=fc.querySelector(ok?".stamp.ok":".stamp.no");if(st)st.style.opacity=1;
   fc.style.transition="transform .35s ease, opacity .35s";fc.style.transform=`translateX(${ok?120:-120}%) rotate(${ok?18:-18}deg)`;fc.style.opacity="0";
   setTimeout(()=>{G.busy=false;G.i++;drawGame();const c=$("#combo");if(c&&G.combo>1)c.classList.add("pop")},280)}
 function speedAnswer(o){if(G.locked)return;G.locked=true;cancelAnimationFrame(G.raf);
-  const k=G.deck[G.i],v=S.vocab[k],ok=o===G.answer,el=performance.now()-G.t0;if(v)speak(v.w);
+  const k=G.deck[G.i],v=S.vocab[k],ok=o===G.answer,el=performance.now()-G.t0;if(v)speak(v.w);srs(k,ok);
   for(const b of document.querySelectorAll(".qo")){if(b.dataset.o===G.answer)b.classList.add("right");else if(b.dataset.o===o)b.classList.add("wrong");b.disabled=true}
   if(ok){G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);const pts=Math.round((100+(G.limit?Math.max(0,G.limit-el)/G.limit*100:0))*Math.min(3,1+(G.combo-1)*.25));G.score+=pts;v.ok=(v.ok||0)+1;G.right.push(k);
     const rb=document.querySelector(".qo.right");if(rb){const f=document.createElement("span");f.className="gain";f.textContent="+"+pts+(G.combo>1?" ×"+G.combo:"");rb.insertBefore(f,rb.querySelector(".ic"))}buzz(12)}
@@ -852,9 +887,11 @@ $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-ta
 $("#v-today").addEventListener("click",e=>{
   if(e.target.closest("#startBtn"))startToday();
   else if(e.target.closest("#promoBtn"))setTab("play");
+  else if(e.target.closest("[data-due]"))startDue();
   else if(e.target.closest("#catchGo"))setTab("progress");
   else if(e.target.closest("[data-catch]"))startDay(e.target.closest("[data-catch]").dataset.catch);
   else if(e.target.closest("#setBtn"))openSettings();
+  else if(e.target.closest("#recapX")){S.recapSeen=recapWeek();save();renderToday()}
   else if(e.target.closest("#bannerX")){S.bannerOff=true;save();renderToday()}
   else{const b=e.target.closest("[data-day]");if(b){const p=pieceFor(b.dataset.day);if(p)openReader(p,b.dataset.day);else toast(T.notAvailable)}}});
 $("#v-progress").addEventListener("click",e=>{const c=e.target.closest("[data-catch]");if(c)startDay(c.dataset.catch)});
@@ -866,7 +903,23 @@ $("#readBody").addEventListener("click",e=>{
   const o=e.target.closest(".opt");if(o&&!o.disabled){const card=o.closest(".q"),q=cur.p.qs[+card.dataset.q],j=+o.dataset.j;for(const b of card.querySelectorAll(".opt")){b.disabled=true;if(+b.dataset.j===q.a)b.classList.add("right")}if(j!==q.a){o.classList.add("wrong");buzz([10,40,10])}else buzz(12);return}
   const r=e.target.closest("#rate button");if(r){rate(r.dataset.r);return}});
 $("#scrim").addEventListener("click",closeSheet);
+/* speaking practice: speech recognition in the learning language, then a word-by-word match against the sentence */
+const SRec=window.SpeechRecognition||window.webkitSpeechRecognition;let recog=null;
+const wordsOf=t=>norm(t).normalize("NFC").replace(/[^\p{L}\p{N}' -]+/gu," ").split(/[\s-]+/).filter(Boolean);
+function matchWords(target,said){const a=wordsOf(target),b=wordsOf(said),L=Array.from({length:a.length+1},()=>new Array(b.length+1).fill(0));
+  for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const hit=new Array(a.length).fill(false);let i=0,j=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){hit[i]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  return{score:a.length?Math.round(L[0][0]/a.length*100):0,hit}}
+function micTest(target,btn){if(!SRec){toast(T.micNA);return}if(recog){try{recog.abort()}catch(e){}recog=null;return}
+  stopAudio();const r=new SRec();recog=r;r.lang=LANG.loc;r.interimResults=false;r.maxAlternatives=4;btn.classList.add("on");const lab=btn.lastChild;const old=lab.textContent;lab.textContent=" "+T.listeningNow;
+  const done=()=>{btn.classList.remove("on");lab.textContent=old;recog=null};
+  r.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);let best={score:-1};for(const a of alts){const m=matchWords(target,a);if(m.score>best.score)best=Object.assign(m,{said:a})}
+    const out=$("#sayRes");if(!out)return;let k=0;const toks=target.split(/(\s+)/).map(t=>/\S/.test(t)&&wordsOf(t).length?`<span class="${best.hit[k++]?"ok":"miss"}">${esc(t)}</span>`:esc(t)).join("");
+    out.hidden=false;out.innerHTML=`<b class="${best.score>=85?"g":best.score>=60?"m":"l"}">${T.sayScore(best.score)}</b> · ${T.sayMsg(best.score)}<br><span class="said">“${esc(best.said)}”</span>`;const sf=$("#sfr");if(sf)sf.innerHTML=toks;buzz(best.score>=85?[10,30,10]:12)};
+  r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")toast(T.micDenied);else if(e.error!=="aborted"&&e.error!=="no-speech")toast(T.micNA)};r.onend=done;
+  try{r.start()}catch(e){done();toast(T.micNA)}}
 $("#sheet").addEventListener("click",async e=>{
+  const mic=e.target.closest("[data-mic]");if(mic){micTest(mic.dataset.mic,mic);return}
   const sayB=e.target.closest("[data-say]");if(sayB){speak(sayB.dataset.say);return}
   const sv=e.target.closest("[data-save]");if(sv&&sheetCtx){saveWord(sheetCtx.k,sheetCtx.en,sheetCtx.ctx);$("#srow").innerHTML=readerActions(sheetCtx.k);return}
   const un=e.target.closest("[data-unsave]");if(un){const k=un.dataset.unsave,prev=Object.assign({},S.vocab[k]);removeWord(k);toast(T.removedWord,()=>{const r=Object.assign({},prev,{t:Date.now()});delete r.del;S.vocab[k]=r;save();pushWord(k);refreshSaved();renderAll()});if(!$("#v-read").hidden)$("#srow").innerHTML=readerActions(k);else{closeSheet();renderAll()}return}
@@ -897,6 +950,7 @@ $("#v-play").addEventListener("click",e=>{
   const tmb=e.target.closest("[data-tm]");if(tmb){S.play.timer=+tmb.dataset.tm;buzz(4);save();renderPlay();return}
   const d=e.target.closest("[data-dir]");if(d){S.play.dir=d.dataset.dir;save();renderPlay();return}
   const n=e.target.closest("[data-n]");if(n){S.play.n=+n.dataset.n;save();renderPlay();return}
+  if(e.target.closest("[data-due]")){startDue();return}
   if(e.target.closest("#playBtn"))startGame()});
 $("#game").addEventListener("click",e=>{
   if(e.target.closest("#gClose")||e.target.closest("#gDone")){closeGame();return}
