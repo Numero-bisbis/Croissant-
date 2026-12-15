@@ -2,7 +2,9 @@
    - POST /subscribe   {sub, time:"HH:MM", tz}   saves a Web Push subscription
    - POST /unsubscribe {endpoint}
    - cron every minute: sends an empty push to each subscriber whose local time matches.
-     The app's service worker turns it into a notification teasing the day's reading. */
+     The app's service worker turns it into a notification teasing the day's reading.
+   KV budget (free plan: 100k reads, 1k writes/lists per day): all subscriptions live in ONE key ("all"),
+   so each cron run is a single read, and a write happens only when a reminder was actually sent. */
 const CORS={"access-control-allow-origin":"*","access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"content-type"};
 const json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{"content-type":"application/json",...CORS}});
 const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -24,6 +26,11 @@ function localNow(tz){
   const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
   return{date:`${p.year}-${p.month}-${p.day}`,mins:(+p.hour)*60+(+p.minute)};
 }
+const KEY="all";
+/* the subscription list; migrates once from the old one-key-per-subscriber layout */
+async function loadAll(env){const a=await env.SUBS.get(KEY,"json");if(a)return a;
+  const out={};let cur;do{const l=await env.SUBS.list({cursor:cur});for(const k of l.keys){if(k.name===KEY)continue;const v=await env.SUBS.get(k.name,"json");if(v)out[k.name]=v;await env.SUBS.delete(k.name)}cur=l.list_complete?null:l.cursor}while(cur);
+  await env.SUBS.put(KEY,JSON.stringify(out));return out}
 export default{
   async fetch(req,env){
     if(req.method==="OPTIONS")return new Response(null,{headers:CORS});
@@ -35,24 +42,25 @@ export default{
       const {sub,time,tz}=body||{};
       if(!sub||typeof sub.endpoint!=="string"||!/^https:\/\//.test(sub.endpoint)||!/^\d\d:\d\d$/.test(time||""))return json({error:"bad request"},400);
       try{new Intl.DateTimeFormat("en",{timeZone:tz})}catch(e){return json({error:"tz"},400)}
-      const id=await sha(sub.endpoint);const old=await env.SUBS.get(id,"json");
-      await env.SUBS.put(id,JSON.stringify({sub:{endpoint:sub.endpoint},time,tz,last:old&&old.time===time?old.last:null}));
+      const id=await sha(sub.endpoint);const all=await loadAll(env);const old=all[id];
+      all[id]={sub:{endpoint:sub.endpoint},time,tz,last:old&&old.time===time?old.last:null};
+      await env.SUBS.put(KEY,JSON.stringify(all));
       return json({ok:true});
     }
-    if(url.pathname==="/unsubscribe"){if(body&&body.endpoint)await env.SUBS.delete(await sha(body.endpoint));return json({ok:true})}
+    if(url.pathname==="/unsubscribe"){if(body&&body.endpoint){const all=await loadAll(env),id=await sha(body.endpoint);if(all[id]){delete all[id];await env.SUBS.put(KEY,JSON.stringify(all))}}return json({ok:true})}
     return json({error:"not found"},404);
   },
   async scheduled(ev,env,ctx){
-    const list=await env.SUBS.list();
-    for(const k of list.keys){
-      const s=await env.SUBS.get(k.name,"json");if(!s)continue;
+    const all=await loadAll(env);let changed=false;
+    for(const [id,s] of Object.entries(all)){
       const now=localNow(s.tz);const [h,m]=s.time.split(":").map(Number);const target=h*60+m;
       // send at the chosen minute (or up to 10 minutes late if a cron run was skipped), once per day
       if(s.last===now.date||now.mins<target||now.mins>target+10)continue;
       try{const st=await sendPush(s.sub,env);
-        if(st===404||st===410){await env.SUBS.delete(k.name);continue}
-        if(st<300){s.last=now.date;await env.SUBS.put(k.name,JSON.stringify(s))}
+        if(st===404||st===410){delete all[id];changed=true;continue}
+        if(st<300){s.last=now.date;changed=true}
       }catch(e){}
     }
+    if(changed)await env.SUBS.put(KEY,JSON.stringify(all));
   }
 };
