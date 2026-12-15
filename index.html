@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Coffee Lingo">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -37,6 +37,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 a{color:var(--acc)}
 [hidden]{display:none!important}
 .view{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(96px + env(safe-area-inset-bottom))}
+.sbar{display:none}
+@media (display-mode:standalone){.sbar{display:block;position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 8px);z-index:60;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.42),rgba(0,0,0,.2) 65%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to bottom,#000 60%,transparent);mask-image:linear-gradient(to bottom,#000 60%,transparent)}}
+@media (display-mode:standalone) and (prefers-color-scheme:dark){.sbar{background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent)}}
 .hdr{display:flex;align-items:center;gap:10px;margin-bottom:4px;min-height:44px}
 .hdr .brand{font:700 18px var(--display);letter-spacing:-.02em}
 .hdr .sp{flex:1}
@@ -341,6 +344,7 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:0;background:var(-
 </style>
 </head>
 <body>
+<div class="sbar" aria-hidden="true"></div>
 
 <section id="v-today" class="view">
   <div class="hdr"><p class="date" id="todayDate"></p><span class="sp"></span><button class="langchip" id="langBtn"></button><button class="iconbtn" id="setBtn" data-ta="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
