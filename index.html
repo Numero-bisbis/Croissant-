@@ -208,6 +208,17 @@ details.bio .en{color:var(--sub);font-size:14px}
 .mode[aria-pressed=false]{filter:saturate(.5);opacity:.7}
 .m1{background:linear-gradient(140deg,#FFB547,#FF6B2C)}
 .m2{background:linear-gradient(140deg,#FF5F7E,#FF9A5A)}
+.m3{background:linear-gradient(140deg,#7C5CFF,#4A9DFF);grid-column:1/-1;min-height:118px;padding-left:76px}.m3 .mi{top:50%;transform:translateY(-50%)}
+.saycard{background:var(--card);border-radius:28px;box-shadow:var(--shadow);padding:22px 20px;text-align:center;width:100%;max-width:440px;margin:0 auto}
+.saycard .what{display:inline-flex;margin-bottom:14px}
+.saycard .tgt{font:600 34px/1.2 var(--serif,Georgia,serif);margin:6px 0 4px;overflow-wrap:anywhere}.saycard .tgt.sen{font-size:22px;line-height:1.35}
+.saycard .tgt .ok{color:var(--good)}.saycard .tgt .miss{color:var(--bad);text-decoration:underline dotted}
+.saycard .tr{color:var(--sub);font-size:16px;margin:0 0 14px}
+.bigmic{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;margin:8px auto 6px;color:#fff;background:linear-gradient(140deg,#7C5CFF,#4A9DFF);box-shadow:0 12px 26px -8px rgba(76,90,255,.6)}
+.bigmic.on{background:#FF3B30;animation:pulse 1.2s infinite}
+.saycard .hintm{color:var(--sub);font-size:14px;margin:4px 0 0}
+.saycard .sres{font-size:16px;margin:10px 0 0;min-height:44px}.saycard .sres b{font:800 28px var(--display);display:block}
+.saycard .sres b.g{color:var(--good)}.saycard .sres b.m{color:#E8A400}.saycard .sres b.l{color:var(--bad)}
 .opt-row{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px 0}
 .opt-row+.opt-row{border-top:.5px solid var(--sep)}
 .opt-row .l{font-weight:600}
@@ -366,6 +377,7 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:0;background:var(-
   <div class="modes" id="modes">
     <button class="mode m1" data-m="flash" aria-pressed="true"><span class="mi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="13" height="15" rx="3"/><path d="M8 3h10a3 3 0 0 1 3 3v12"/></svg></span><span class="sel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b data-t="flash"></b><span data-t="flashSub"></span></button>
     <button class="mode m2" data-m="speed" aria-pressed="false"><span class="mi"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="sel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b data-t="speed"></b><span data-t="speedSub"></span></button>
+    <button class="mode m3" data-m="say" aria-pressed="false"><span class="mi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="sel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b data-t="sayMode"></b><span data-t="sayModeSub"></span></button>
   </div>
   <h2 class="sec" data-t="gameSettings"></h2>
   <div class="card" style="padding:4px 18px">
@@ -705,7 +717,7 @@ function onScroll(){if($("#v-read").hidden)return;const h=document.documentEleme
 
 /* ---------- word sheet ---------- */
 function openSheet(html){$("#sheetBody").innerHTML=html;$("#scrim").classList.add("on");$("#sheet").classList.add("on")}
-function closeSheet(){if(recog){try{recog.abort()}catch(e){}}$("#scrim").classList.remove("on");$("#sheet").classList.remove("on");for(const e of document.querySelectorAll(".w.tap,.s.on"))e.classList.remove("tap","on")}
+function closeSheet(){if(recog&&recog.finish)recog.finish("aborted");$("#scrim").classList.remove("on");$("#sheet").classList.remove("on");for(const e of document.querySelectorAll(".w.tap,.s.on"))e.classList.remove("tap","on")}
 let sheetCtx=null;
 function saveWord(k,en,ctx){const old=S.vocab[k];
   if(old&&!old.del){old.seen=(old.seen||1)+1;if(!old.en&&en)old.en=en;old.t=Date.now();save();pushWord(k);return false}
@@ -771,8 +783,8 @@ function renderPlay(){$("#dueCard").innerHTML=dueCardHTML();
   for(const b of $("#numTog").children)b.setAttribute("aria-pressed",+b.dataset.n===S.play.n);
   const n=deckPool().length,need=1;
   $("#playNote").textContent=n<need?(S.play.mode==="speed"?T.needSpeed:T.needAny):T.cardsFrom(Math.min(n,S.play.n||n),n);
-  $("#playBtn").disabled=n<need;
-  $("#best").innerHTML=`<div><b>×${S.best.flash||0}</b><span>${T.bestFlash}</span></div><div><b>${S.best.speed||0}</b><span>${T.bestSpeed}</span></div>`}
+  $("#playBtn").disabled=n<need;if(S.play.mode==="say"&&!SRec&&n>=need)$("#playNote").textContent=T.micNA;
+  $("#best").innerHTML=`<div><b>×${S.best.flash||0}</b><span>${T.bestFlash}</span></div><div><b>${S.best.speed||0}</b><span>${T.bestSpeed}</span></div><div><b>${S.best.say||0}%</b><span>${T.bestSay}</span></div>`}
 let G=null;
 function startGame(o){o=o&&o.deck?o:null;
   const pool=deckPool();const n=S.play.n||pool.length;
@@ -782,10 +794,11 @@ function startGame(o){o=o&&o.deck?o:null;
   $("#game").hidden=false;document.body.style.overflow="hidden";drawGame()}
 const front=v=>G.dir==="fr"?v.w:(v.en||"—");
 const backTxt=v=>G.dir==="fr"?(v.en||"—"):v.w;
-function gtop(){return`<div class="gtop"><button class="iconbtn" id="gClose" aria-label="${T.quit}"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button><div class="gbar"><i style="width:${(G.i/G.total*100).toFixed(1)}%"></i></div><span class="combo" id="combo">${G.mode==="speed"?G.score+" pts":(G.combo>1?T.streakX+G.combo:(G.i+1)+"/"+G.total)}</span></div>`}
+function gtop(){return`<div class="gtop"><button class="iconbtn" id="gClose" aria-label="${T.quit}"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button><div class="gbar"><i style="width:${(G.i/G.total*100).toFixed(1)}%"></i></div><span class="combo" id="combo">${G.mode==="speed"?G.score+" pts":G.mode==="say"?(G.i+1)+"/"+G.total:(G.combo>1?T.streakX+G.combo:(G.i+1)+"/"+G.total)}</span></div>`}
 function drawGame(){
   if(G.i>=G.total){endGame();return}
   const v=S.vocab[G.deck[G.i]];if(!v){G.i++;drawGame();return}
+  if(G.mode==="say"){drawSay(v);return}
   if(G.mode==="flash"){
     $("#game").innerHTML=gtop()+`<div class="stage"><div class="fc slide" id="fc"><span class="stamp ok">${T.stampOk}</span><span class="stamp no">${T.stampNo}</span><div class="in"><div class="face front"><span class="w1">${esc(front(v))}</span><span class="hint2">${T.tapFlip}</span></div><div class="face back"><span class="w1" style="font-size:30px">${esc(front(v))}</span><span class="tr">${esc(backTxt(v))}</span>${v.ex?`<p class="ex">${esc(v.ex)}</p><p class="exen">${esc(v.exEn||"")}</p>`:""}</div></div></div></div>
     <div class="gbtns"><button class="btn no" id="gNo">${T.again}</button><button class="btn ok" id="gOk">${T.iKnow}</button></div>`;
@@ -821,16 +834,41 @@ function bindSwipe(fc){let x0=null,dx=0,moved=false;
     if(!moved){flip();return}if(fc.classList.contains("flip")&&Math.abs(dx)>90){flashAnswer(dx>0);return}
     fc.style.transform="";for(const s of fc.querySelectorAll(".stamp"))s.style.opacity=0};
   fc.addEventListener("pointerup",up);fc.addEventListener("pointercancel",up)}
+/* pronunciation game: say the word (or its example sentence), scored with the same matcher as the word sheet */
+function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function sayScore(target,said){const m=matchWords(target,said),tw=wordsOf(target);if(tw.length!==1)return m;
+  const t=tw[0];let best=0;for(const w of wordsOf(said).concat([wordsOf(said).join("")])){const r=1-lev(t,w)/Math.max(t.length,w.length);best=Math.max(best,r)}return{score:Math.max(m.score,Math.round(best*100)),hit:[best>=.7]}}
+function drawSay(v){const sen=S.play.sayWhat==="sentence"&&v.ex;const tgt=sen?v.ex:v.w;G.sayT=tgt;G.sayBest=G.sayBest||{};
+  $("#game").innerHTML=gtop()+`<div class="stage"><div class="saycard slide">
+   ${v.ex?`<span class="seg sm what" id="sayWhat"><button data-what="word" aria-pressed="${!sen}">${T.wordL}</button><button data-what="sentence" aria-pressed="${!!sen}">${T.sentenceL}</button></span>`:""}
+   <p class="tgt${sen?" sen":""}" id="sayTgt">${esc(tgt)}</p><p class="tr">${esc(sen?(v.exEn||""):(v.en||""))}</p>
+   <button class="btn sm" id="sayListen">${ISPK.replace('width="20" height="20"','width="16" height="16"')} ${T.listen}</button>
+   <button class="bigmic" id="sayMic" aria-label="${T.sayIt}"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+   <p class="hintm" id="sayHint">${SRec?T.tapMic:T.micNA}</p><div class="sres" id="sayRes2"></div></div></div>
+   <div class="gbtns"><button class="btn no" id="saySkip">${T.skip}</button><button class="btn ok" id="sayNext" disabled>${T.next}</button></div>`}
+function sayListen(){speak(G.sayT)}
+function sayMicGo(){if(recog){stopListening();return}const btn=$("#sayMic");btn.classList.add("on");$("#sayHint").textContent=T.listeningNow;const k0=G.i;
+  const ok=listenOnce((alts,err)=>{if(!G||G.i!==k0||G.mode!=="say")return;const b=$("#sayMic");if(b)b.classList.remove("on");$("#sayHint").textContent=T.tapMic;
+    if(!alts.length){micErr(err);return}
+    const tgt=G.sayT;let best={score:-1};for(const a of alts){const m=sayScore(tgt,a);if(m.score>best.score)best=Object.assign(m,{said:a})}
+    const k=G.deck[G.i];G.sayBest[k]=Math.max(G.sayBest[k]||0,best.score);
+    const cls=best.score>=85?"g":best.score>=60?"m":"l";$("#sayRes2").innerHTML=`<b class="${cls}">${best.score}%</b>${T.sayMsg(best.score)}<br><span class="sub" style="font-style:italic">“${esc(best.said)}”</span>`;
+    if(wordsOf(tgt).length>1){let w=0;$("#sayTgt").innerHTML=tgt.split(/(\s+)/).map(t=>/\S/.test(t)&&wordsOf(t).length?`<span class="${best.hit[w++]?"ok":"miss"}">${esc(t)}</span>`:esc(t)).join("")}
+    $("#sayNext").disabled=false;$("#sayHint").textContent=T.tryAgain+" ↻";buzz(best.score>=85?[10,30,10]:12)});
+  if(!ok){btn.classList.remove("on");$("#sayHint").textContent=T.tapMic}}
+function sayNext(skip){if(recog&&recog.finish)recog.finish("aborted");const k=G.deck[G.i],v=S.vocab[k];const sc=skip?0:(G.sayBest[k]||0),ok=sc>=70;
+  if(v){srs(k,ok);if(ok){v.ok=(v.ok||0)+1;G.right.push(k)}else{v.miss=(v.miss||0)+1;G.wrong.push(k)}v.t=Date.now();save();pushWord(k)}
+  G.score+=sc;G.i++;drawGame()}
 function endGame(){
   cancelAnimationFrame(G.raf);const tot=G.right.length+G.wrong.length,n=tot?G.right.length/tot:0;const uniq=new Set([...G.right,...G.wrong]).size;
   const movable=[...new Set(G.right)].filter(k=>!G.wrong.includes(k)&&S.vocab[k]&&S.vocab[k].st!=="known");
-  let rec=false;if(G.mode==="speed"&&G.score>(S.best.speed||0)){S.best.speed=G.score;rec=true}if(G.mode==="flash"&&G.maxCombo>(S.best.flash||0)){S.best.flash=G.maxCombo;rec=G.maxCombo>2}save();
+  let rec=false;if(G.mode==="speed"&&G.score>(S.best.speed||0)){S.best.speed=G.score;rec=true}if(G.mode==="flash"&&G.maxCombo>(S.best.flash||0)){S.best.flash=G.maxCombo;rec=G.maxCombo>2}if(G.mode==="say"){G.avg=G.total?Math.round(G.score/G.total):0;if(G.avg>(S.best.say||0)&&G.total>=3){S.best.say=G.avg;rec=true}}save();
   const pct=Math.round(n*100),C2=(2*Math.PI*70).toFixed(1);
   const title=pct>=90?T.res[0]:pct>=70?T.res[1]:pct>=40?T.res[2]:T.res[3];
   const missed=[...new Set(G.wrong)].map(k=>S.vocab[k]).filter(Boolean);
   $("#game").innerHTML=`<div class="gtop"><button class="iconbtn" id="gClose" aria-label="${T.close}"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button><div class="gbar"><i style="width:100%"></i></div><span class="combo"></span></div>
    <div class="res slide"><div class="ring"><svg viewBox="0 0 160 160"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC94D"/><stop offset="1" stop-color="#FF6B2C"/></linearGradient></defs><circle cx="80" cy="80" r="70" fill="none" stroke="var(--fill)" stroke-width="14"/><circle cx="80" cy="80" r="70" fill="none" stroke="url(#rg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C2}" stroke-dashoffset="${C2}" id="ringArc" style="transition:stroke-dashoffset 1s cubic-bezier(.3,.8,.3,1)"/></svg><b>${pct}%</b></div>
-   <h2>${title}</h2><p class="sub" style="margin:0">${T.nWords(uniq)} · ${G.mode==="speed"?G.score+" "+T.points:T.bestStreak+G.maxCombo}${rec?" · "+T.newRecord:""}</p>
+   <h2>${title}</h2><p class="sub" style="margin:0">${T.nWords(uniq)} · ${G.mode==="speed"?G.score+" "+T.points:G.mode==="say"?G.avg+"% "+T.avgScore:T.bestStreak+G.maxCombo}${rec?" · "+T.newRecord:""}</p>
    ${missed.length?`<p class="lab" style="margin-top:22px">${T.toReview}</p><div class="chips">${missed.map(v=>`<span>${esc(v.w)}</span>`).join("")}</div>`:""}
    ${movable.length?`<button class="btn wide" id="gMove" style="margin-top:18px">${T.moveN(movable.length)}</button>`:""}
    <button class="btn brand wide" id="gAgain">${T.replay}</button><button class="btn wide" id="gDone" style="background:none;color:var(--acc)">${T.finish}</button></div>`;
@@ -905,19 +943,33 @@ $("#readBody").addEventListener("click",e=>{
 $("#scrim").addEventListener("click",closeSheet);
 /* speaking practice: speech recognition in the learning language, then a word-by-word match against the sentence */
 const SRec=window.SpeechRecognition||window.webkitSpeechRecognition;let recog=null;
+/* one short listen: stops by itself 1.3 s after speech, after 8 s at most, or on a second tap (stopListening).
+   iPhone home-screen apps sometimes never fire end events, so we always finish ourselves and abort the recognizer. */
+function listenOnce(onDone){if(!SRec){toast(T.micNA);return false}stopListening();stopAudio();try{speechSynthesis.cancel()}catch(e){}
+  const r=new SRec(),st={alts:[],done:false,quiet:null,hard:null};recog={r,st,finish:null};
+  r.lang=LANG.loc;r.continuous=false;r.interimResults=true;r.maxAlternatives=4;
+  const finish=err=>{if(st.done)return;st.done=true;clearTimeout(st.quiet);clearTimeout(st.hard);r.onresult=r.onerror=r.onend=null;try{r.abort()}catch(e){}if(recog&&recog.r===r)recog=null;onDone(st.alts,err)};
+  recog.finish=finish;
+  r.onresult=e=>{const alts=[];for(let i=0;i<e.results.length;i++){const res=e.results[i];for(let j=0;j<res.length;j++){if(res[j].transcript)alts.push(res[j].transcript)}}
+    if(e.results.length>1){alts.unshift([...e.results].map(x=>x[0].transcript).join(" "))}
+    if(alts.length)st.alts=alts;clearTimeout(st.quiet);const fin=e.results[e.results.length-1].isFinal;st.quiet=setTimeout(()=>{try{r.stop()}catch(x){}setTimeout(()=>finish(),700)},fin?150:1300)};
+  r.onerror=e=>finish(e.error);r.onend=()=>finish();
+  st.hard=setTimeout(()=>{try{r.stop()}catch(x){}setTimeout(()=>finish(),800)},8000);
+  try{r.start()}catch(e){finish("start");return false}return true}
+function stopListening(){if(recog&&recog.finish){const r=recog.r;try{r.stop()}catch(e){}const f=recog.finish;setTimeout(()=>f(),600)}}
+function micErr(err){if(err==="aborted")return;if(err==="not-allowed"||err==="service-not-allowed")toast(T.micDenied);else if(err&&err!=="aborted"&&err!=="no-speech")toast(T.micNA);else toast(T.noHear)}
 const wordsOf=t=>norm(t).normalize("NFC").replace(/[^\p{L}\p{N}' -]+/gu," ").split(/[\s-]+/).filter(Boolean);
 function matchWords(target,said){const a=wordsOf(target),b=wordsOf(said),L=Array.from({length:a.length+1},()=>new Array(b.length+1).fill(0));
   for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
   const hit=new Array(a.length).fill(false);let i=0,j=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){hit[i]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
   return{score:a.length?Math.round(L[0][0]/a.length*100):0,hit}}
-function micTest(target,btn){if(!SRec){toast(T.micNA);return}if(recog){try{recog.abort()}catch(e){}recog=null;return}
-  stopAudio();const r=new SRec();recog=r;r.lang=LANG.loc;r.interimResults=false;r.maxAlternatives=4;btn.classList.add("on");const lab=btn.lastChild;const old=lab.textContent;lab.textContent=" "+T.listeningNow;
-  const done=()=>{btn.classList.remove("on");lab.textContent=old;recog=null};
-  r.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);let best={score:-1};for(const a of alts){const m=matchWords(target,a);if(m.score>best.score)best=Object.assign(m,{said:a})}
+function micTest(target,btn){if(recog){stopListening();return}
+  const lab=btn.lastChild,old=" "+T.sayIt;btn.classList.add("on");lab.textContent=" "+T.listeningNow;
+  listenOnce((alts,err)=>{btn.classList.remove("on");lab.textContent=old;
+    if(!alts.length){micErr(err);return}
+    let best={score:-1};for(const a of alts){const m=matchWords(target,a);if(m.score>best.score)best=Object.assign(m,{said:a})}
     const out=$("#sayRes");if(!out)return;let k=0;const toks=target.split(/(\s+)/).map(t=>/\S/.test(t)&&wordsOf(t).length?`<span class="${best.hit[k++]?"ok":"miss"}">${esc(t)}</span>`:esc(t)).join("");
-    out.hidden=false;out.innerHTML=`<b class="${best.score>=85?"g":best.score>=60?"m":"l"}">${T.sayScore(best.score)}</b> · ${T.sayMsg(best.score)}<br><span class="said">“${esc(best.said)}”</span>`;const sf=$("#sfr");if(sf)sf.innerHTML=toks;buzz(best.score>=85?[10,30,10]:12)};
-  r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")toast(T.micDenied);else if(e.error!=="aborted"&&e.error!=="no-speech")toast(T.micNA)};r.onend=done;
-  try{r.start()}catch(e){done();toast(T.micNA)}}
+    out.hidden=false;out.innerHTML=`<b class="${best.score>=85?"g":best.score>=60?"m":"l"}">${T.sayScore(best.score)}</b> · ${T.sayMsg(best.score)}<br><span class="said">“${esc(best.said)}”</span>`;const sf=$("#sfr");if(sf)sf.innerHTML=toks;buzz(best.score>=85?[10,30,10]:12)})||(btn.classList.remove("on"),lab.textContent=old)}
 $("#sheet").addEventListener("click",async e=>{
   const mic=e.target.closest("[data-mic]");if(mic){micTest(mic.dataset.mic,mic);return}
   const sayB=e.target.closest("[data-say]");if(sayB){speak(sayB.dataset.say);return}
@@ -953,13 +1005,16 @@ $("#v-play").addEventListener("click",e=>{
   if(e.target.closest("[data-due]")){startDue();return}
   if(e.target.closest("#playBtn"))startGame()});
 $("#game").addEventListener("click",e=>{
-  if(e.target.closest("#gClose")||e.target.closest("#gDone")){closeGame();return}
+  if(e.target.closest("#gClose")||e.target.closest("#gDone")){if(recog&&recog.finish)recog.finish("aborted");closeGame();return}
+  if(e.target.closest("#sayMic")){sayMicGo();return}if(e.target.closest("#sayListen")){sayListen();return}
+  if(e.target.closest("#sayNext")){sayNext(false);return}if(e.target.closest("#saySkip")){sayNext(true);return}
+  const wh=e.target.closest("[data-what]");if(wh){S.play.sayWhat=wh.dataset.what;save();drawSay(S.vocab[G.deck[G.i]]);return}
   if(e.target.closest("#gOk")){flashAnswer(true);return}if(e.target.closest("#gNo")){flashAnswer(false);return}
   const qo=e.target.closest(".qo");if(qo&&!qo.disabled){speedAnswer(qo.dataset.o);return}
   if(e.target.closest("#gAgain")){startGame();return}
   const mv=e.target.closest("#gMove");if(mv){for(const k of G.movable)setStatus(k,"known");const n=G.movable.length;mv.remove();toast(T.movedN(n));buzz(15)}});
 sampleReady.then(()=>{if(tab==="today"&&!$("#v-today").hidden)renderToday()});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&tab==="today"&&!$("#v-today").hidden)renderToday()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&recog&&recog.finish)recog.finish("aborted");if(!document.hidden&&tab==="today"&&!$("#v-today").hidden)renderToday()});
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!C){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 if(location.hash==="#words")setTab("words");else if(location.hash==="#play")setTab("play");else renderToday();
 if(!S.topics&&!S.topicsAsked&&!Object.keys(S.history).length&&!Object.keys(S.vocab).length)setTimeout(openTopics,350);
