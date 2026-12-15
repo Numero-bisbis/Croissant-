@@ -55,14 +55,21 @@ h2.sec .more{margin-left:auto;font:600 15px var(--sans);color:var(--acc);letter-
 .btn[disabled]{opacity:.4;pointer-events:none}
 .iconbtn{width:40px;height:40px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--ink);font-size:20px;font-weight:600}
 .iconbtn svg{width:20px;height:20px}
-.hero{position:relative;overflow:hidden;border-radius:30px;color:#fff;padding:22px;min-height:360px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--g);box-shadow:0 18px 40px -12px var(--gs)}
-.hero .mark{position:absolute;right:-30px;top:-26px;width:250px;opacity:.38;transform:rotate(-14deg)}
-.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(to top,rgba(0,0,0,.12),transparent);pointer-events:none}
-.hero>*:not(.mark){position:relative;z-index:1}
+.hero{position:relative;overflow:hidden;border-radius:30px;color:#fff;padding:150px 22px 22px;min-height:380px;display:flex;flex-direction:column;justify-content:flex-end;background:radial-gradient(120% 80% at 85% 10%,rgba(255,255,255,.28),transparent 55%),linear-gradient(155deg,var(--c1),var(--c2) 70%);box-shadow:0 18px 40px -14px var(--gs)}
+.hero .art{position:absolute;right:18px;top:18px;width:116px;height:116px;border-radius:34px;display:grid;place-items:center;font-size:66px;line-height:1;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 14px 30px -10px rgba(0,0,0,.25);transform:rotate(6deg)}
+.hero .art span{filter:drop-shadow(0 6px 10px rgba(0,0,0,.18));transform:rotate(-6deg)}
+.hero .ghost{position:absolute;left:-26px;top:-30px;font-size:150px;line-height:1;opacity:.13;transform:rotate(-18deg);filter:grayscale(1) brightness(3);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:65%;background:linear-gradient(to top,rgba(0,0,0,.18),transparent);pointer-events:none}
+.hero>*:not(.art):not(.ghost){position:relative;z-index:1}
 .glasschip{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.24);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:13px;font-weight:700;letter-spacing:.01em}
-.hero h2{font:800 32px/1.05 var(--display);letter-spacing:-.035em;margin:12px 0 8px;text-wrap:balance;text-shadow:0 1px 12px rgba(0,0,0,.12)}
-.hero p{margin:0 0 18px;font-size:15px;font-weight:500;opacity:.92}
-.hero .go{align-self:flex-start;background:#fff;color:#111;min-height:52px;padding:0 26px;font-size:17px;box-shadow:0 8px 20px rgba(0,0,0,.15)}
+.hero h2{font:800 31px/1.06 var(--display);letter-spacing:-.035em;margin:12px 0 8px;text-wrap:balance;text-shadow:0 1px 12px rgba(0,0,0,.14)}
+.hero .tease{margin:0 0 14px;font:500 italic 15px/1.4 var(--serif,Georgia,serif);opacity:.95;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-left:12px;border-left:2px solid rgba(255,255,255,.55)}
+.hero .meta{color:#fff;display:flex;align-items:center;gap:14px;margin:0 0 18px;font-size:14px;font-weight:600;opacity:.95}
+.hero .meta span{display:inline-flex;align-items:center;gap:6px}
+.hero .meta svg{width:15px;height:15px}
+.hero .bars{display:inline-flex;gap:2px;align-items:flex-end;height:12px}.hero .bars i{width:3px;border-radius:2px;background:rgba(255,255,255,.4)}.hero .bars i.on{background:#fff}
+.hero .go{align-self:stretch;background:#fff;color:var(--c3);min-height:54px;padding:0 26px;font-size:17px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.15);display:flex;justify-content:center;align-items:center;gap:8px}
+.hero .go svg{width:18px;height:18px}
 .hero .done{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-bottom:12px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
 .week .d{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--sub)}
@@ -334,7 +341,7 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:0;background:var(-
 .slide{animation:slin .35s cubic-bezier(.2,.9,.25,1)}
 @keyframes slin{from{transform:translateY(14px);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media (min-width:700px){.hero{min-height:400px}.hero h2{font-size:40px}.hero .mark{width:320px}}
+@media (min-width:700px){.hero{min-height:400px}.hero h2{font-size:40px}}
 </style>
 </head>
 <body>
@@ -532,7 +539,7 @@ async function listenAll(){if(!cur)return;if(reading){stopReading();setListen();
   if(synthSpeak(lines.join(" "),()=>{reading=false;setListen()})){reading=true;setListen()}else toast(T.audioNA)}
 
 /* ---------- pieces ---------- */
-function fromBundled(b){return{id:b.id,theme:b.th,level:b.lv,kind:b.k,title:b.t,paras:b.p,gloss:parseG(b.g),grammar:{t:b.gr[0],n:b.gr[1],fr:b.gr[2],en:b.gr[3]},qs:b.q.map(x=>({q:x[0],o:x.slice(1,-1),a:x[x.length-1]}))}}
+function fromBundled(b){return{id:b.id,theme:b.th,tp:b.tp,level:b.lv,kind:b.k,title:b.t,paras:b.p,gloss:parseG(b.g),grammar:{t:b.gr[0],n:b.gr[1],fr:b.gr[2],en:b.gr[3]},qs:b.q.map(x=>({q:x[0],o:x.slice(1,-1),a:x[x.length-1]}))}}
 function pieceFor(d){const c=S.pieces[d];if(!c)return null;if(c.ref){const b=PIECES.find(p=>p.id===c.ref);return b?fromBundled(b):null}return c}
 const TK_ALL=TOPICS.map(t=>t.k);
 const myTopics=()=>{const t=(S.topics||[]).filter(x=>TOPIC[x]);return t.length?TK_ALL.filter(x=>t.includes(x)):TK_ALL};
@@ -624,6 +631,8 @@ function renderProgress(){
 `}
 function streak(){let n=0;const d=new Date();if(!(S.history[dkey(d)]||{}).done)d.setDate(d.getDate()-1);while((S.history[dkey(d)]||{}).done){n++;d.setDate(d.getDate()-1)}return n}
 
+function shade(h,a){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=c=>Math.round(a>=0?c+(255-c)*a:c*(1+a));return"#"+[f(r),f(g),f(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function heroTopic(p,thk){if(!p)return thk;const b=PIECES.find(x=>x.id===p.id);const all=b?readingTopics(b):(p.tp||[]).concat(thk);const mine=myTopics(),own=(p.tp||[]);return own.find(k=>mine.includes(k))||own[0]||all.find(k=>mine.includes(k)&&k!==thk)||thk}
 /* ---------- today ---------- */
 function renderToday(){
   const t=today(),h=new Date().getHours();
@@ -633,13 +642,16 @@ function renderToday(){
   {const rw=recapWeek();$("#recap").innerHTML=rw&&S.recapSeen!==rw&&Object.keys(S.history).length>=2?recapHTML(true):""}
   const p=pieceFor(t)||(SAMPLE?null:fromBundled(pickBundled(t)));
   const thk=p?p.theme:dayTheme(t),th=THEMES[thk]||THEMES.culture;const done=(S.history[t]||{}).done;
-  const hero=$("#hero");hero.style.setProperty("--g",th.g);hero.style.setProperty("--gs",th.s);
-  hero.innerHTML=`<div class="mark">${mark("100%","rgba(255,255,255,.92)")}</div>
-   <span class="glasschip">${th.fr} · ${p?esc(KINDS[p.kind]||T.reading):T.readingOfDay}</span>
+  const tk=heroTopic(p,thk),tc=TOPIC[tk]||{e:"📖",c:th.c},col=tc.c;
+  const hero=$("#hero");hero.style.setProperty("--c1",shade(col,.18));hero.style.setProperty("--c2",shade(col,-.22));hero.style.setProperty("--c3",shade(col,-.35));hero.style.setProperty("--gs",col+"aa");
+  const first=p&&p.paras&&p.paras[0]&&p.paras[0][0]?String(p.paras[0][0][0]||""):"";const lv=p?p.level:S.level;
+  hero.innerHTML=`<div class="ghost" aria-hidden="true">${tc.e}</div><div class="art" aria-hidden="true"><span>${tc.e}</span></div>
+   <span class="glasschip">${TOPIC[tk]?esc(topicLabel(tk)):th.fr} · ${p?esc(KINDS[p.kind]||T.reading):T.readingOfDay}</span>
    <h2>${p?esc(p.title):T.heroGen}</h2>
-   <p>≈ ${p?minutesFor(p):8} min · ${T.level} ${LEVELS[p?p.level:S.level]}</p>
+   ${first&&!done?`<p class="tease">${esc(first)}</p>`:""}
+   <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${p?minutesFor(p):8} min</span><span><span class="bars">${[1,2,3,4,5].map(i=>`<i class="${i<=lv?"on":""}" style="height:${4+i*2}px"></i>`).join("")}</span>${LEVELS[lv]}</span></div>
    ${done?`<span class="done"><span style="width:20px;height:20px;display:inline-grid">${ICK}</span>${T.doneToday}</span>`:""}
-   <button class="btn go" id="startBtn">${done?T.reread:T.start}</button>`;
+   <button class="btn go" id="startBtn">${done?T.reread:T.start}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`;
   const days=[0,1,2,3,4,5,6].map(i=>new Intl.DateTimeFormat(UI_LOC,{weekday:"narrow"}).format(new Date(2024,0,1+i)).toUpperCase()),dow=(new Date().getDay()+6)%7;
   const missSet=new Set(missedDays());const week=[6,5,4,3,2,1,0].map(b=>{const k=addDays(t,-b),l=days[(dow-b+7)%7];const h=S.history[k]||{},on=h.done,ms=missSet.has(k);return`<div class="d${on?" on":""}${h.caught?" cu":""}${ms?" miss":""}${k===t?" today":""}"${ms?` data-catch="${k}" role="button"`:""}><span class="dot">${on?`<span style="width:16px;height:16px;display:inline-grid">${ICK}</span>`:ms?"+":""}</span>${l}</div>`}).join("");
   const st=streak(),nl=vocabList("learn").length,nk=vocabList("known").length;
