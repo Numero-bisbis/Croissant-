@@ -36,7 +36,7 @@ button{cursor:pointer;border:0;background:none;padding:0;-webkit-user-select:non
 button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 a{color:var(--acc)}
 [hidden]{display:none!important}
-.view{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(120px + env(safe-area-inset-bottom))}
+.view{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(96px + env(safe-area-inset-bottom))}
 .hdr{display:flex;align-items:center;gap:10px;margin-bottom:4px;min-height:44px}
 .hdr .brand{font:700 18px var(--display);letter-spacing:-.02em}
 .hdr .sp{flex:1}
@@ -118,7 +118,7 @@ h2.sec .more{margin-left:auto;font:600 15px var(--sans);color:var(--acc);letter-
 .banner{display:flex;gap:12px;align-items:center;background:var(--hl);border-radius:18px;padding:12px 14px;margin:0 0 16px;font-size:14px}
 .banner b{display:block;font-size:15px}
 .banner .x{margin-left:auto;flex:none}
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:4px;padding:6px;border-radius:30px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 10px 30px rgba(0,0,0,.14),inset 0 0 0 .5px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));width:min(360px,calc(100% - 32px))}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,calc(env(safe-area-inset-bottom) - 12px));z-index:30;display:flex;gap:4px;padding:6px;border-radius:30px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 10px 30px rgba(0,0,0,.14),inset 0 0 0 .5px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));width:min(360px,calc(100% - 32px))}
 .tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:600;color:var(--sub);min-height:52px;justify-content:center;border-radius:24px;transition:background .2s,color .2s}
 .tabs button svg{width:25px;height:25px}
 .tabs button[aria-current=page]{color:var(--acc);background:var(--fill)}
