@@ -38,7 +38,7 @@ a{color:var(--acc)}
 [hidden]{display:none!important}
 .view{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(96px + env(safe-area-inset-bottom))}
 .sbar{display:none}
-@media (display-mode:standalone){.sbar{display:block;position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 8px);z-index:60;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.42),rgba(0,0,0,.2) 65%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to bottom,#000 60%,transparent);mask-image:linear-gradient(to bottom,#000 60%,transparent)}}
+@media (display-mode:standalone){.sbar{display:block;position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 8px);z-index:60;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.32),rgba(0,0,0,.12) 60%,transparent)}}
 @media (display-mode:standalone) and (prefers-color-scheme:dark){.sbar{background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent)}}
 .hdr{display:flex;align-items:center;gap:10px;margin-bottom:4px;min-height:44px}
 .hdr .brand{font:700 18px var(--display);letter-spacing:-.02em}
@@ -646,11 +646,13 @@ function heroTopic(p,thk){if(!p)return thk;const b=PIECES.find(x=>x.id===p.id)||
   TOPICS.forEach(t=>{t.kw.lastIndex=0;const m=en.match(t.kw);if(m)s[t.k]=m.length});(b.tp||[]).forEach(k=>s[k]=(s[k]||0)+5);s[thk]=(s[thk]||0)+3;
   let best=thk,bv=-1;for(const k in s){if(!TOPIC[k])continue;const v=s[k]+(mine.length<TOPICS.length&&mine.includes(k)?1.5:0);if(v>bv){bv=v;best=k}}return best}
 /* ---------- today ---------- */
+function safeTop(){const d=document.createElement("div");d.style.cssText="position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden";document.body.appendChild(d);const v=d.offsetHeight;d.remove();return v}
 function renderToday(){
   const t=today(),h=new Date().getHours();
   $("#todayDate").textContent=new Intl.DateTimeFormat(UI_LOC,{weekday:"long",day:"numeric",month:"long"}).format(new Date());
   $("#hello").textContent=h<5||h>=18?T.evening:T.hello;
-  $("#installBanner").innerHTML=(!isStandalone()&&!S.bannerOff&&!C)?`<div class="banner">${appIcon(40)}<span><b>${T.installT}</b>${isIOS()?T.installIOS:T.installOther}</span><button class="iconbtn x" id="bannerX" aria-label="${T.close}"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`:"";
+  const oldBar=isStandalone()&&isIOS()&&!S.readdOff&&screen.height>=812&&safeTop()===0;
+  $("#installBanner").innerHTML=oldBar?`<div class="banner">${appIcon(40)}<span><b>${T.readdT}</b>${T.readdS}</span><button class="iconbtn x" id="readdX" aria-label="${T.close}"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`:(!isStandalone()&&!S.bannerOff&&!C)?`<div class="banner">${appIcon(40)}<span><b>${T.installT}</b>${isIOS()?T.installIOS:T.installOther}</span><button class="iconbtn x" id="bannerX" aria-label="${T.close}"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`:"";
   {const rw=recapWeek();$("#recap").innerHTML=rw&&S.recapSeen!==rw&&Object.keys(S.history).length>=2?recapHTML(true):""}
   const p=pieceFor(t)||(SAMPLE?null:fromBundled(pickBundled(t)));
   const thk=p?p.theme:dayTheme(t),th=THEMES[thk]||THEMES.culture;const done=(S.history[t]||{}).done;
@@ -955,6 +957,7 @@ $("#v-today").addEventListener("click",e=>{
   else if(e.target.closest("#setBtn"))openSettings();
   else if(e.target.closest("#recapX")){S.recapSeen=recapWeek();save();renderToday()}
   else if(e.target.closest("#bannerX")){S.bannerOff=true;save();renderToday()}
+  else if(e.target.closest("#readdX")){S.readdOff=true;save();renderToday()}
   else{const b=e.target.closest("[data-day]");if(b){const p=pieceFor(b.dataset.day);if(p)openReader(p,b.dataset.day);else toast(T.notAvailable)}}});
 $("#v-progress").addEventListener("click",e=>{const c=e.target.closest("[data-catch]");if(c)startDay(c.dataset.catch)});
 $("#backBtn").addEventListener("click",()=>{if(genCtl){try{genCtl.abort()}catch(e){}}closeSheet();setTab("today")});
