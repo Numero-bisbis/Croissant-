@@ -595,10 +595,13 @@ Glossary rules: include EVERY distinct word form in the text, small words includ
 
 /* ---------- notifications ---------- */
 function teaser(d){
-  const p=pieceFor(d),theme=p?p.theme:(d===today()?pickBundled(d).th:dayTheme(d));const hk=HOOKS[theme]||HOOKS.culture;const hook=hk[dayNum(d)%hk.length];
-  const title=p?T.quote(p.title):T.teaserTitle(THEMES[theme].fr);
-  return{title,body:hook+" · 5 min"}}
-async function writeNotifCache(){try{if(!("caches"in window))return;const out={days:{}};for(let i=0;i<8;i++){const d=addDays(today(),i);out.days[d]=teaser(d)}out.doneTitle=T.doneTitle;out.doneBody=T.doneBody;out.done=Object.keys(S.history).filter(k=>S.history[k].done).slice(-10);const c=await caches.open("croissant-notif");await c.put("./notif.json",new Response(JSON.stringify(out),{headers:{"content-type":"application/json"}}))}catch(e){}}
+  let p=pieceFor(d);if(!p&&d>=today()){try{p=fromBundled(pickBundled(d))}catch(e){}}
+  const theme=p?p.theme:dayTheme(d);const hk=HOOKS[theme]||HOOKS.culture;const hook=hk[dayNum(d)%hk.length];
+  if(!p)return{title:T.teaserTitle(THEMES[theme].fr),body:hook+" · 5 min"};
+  const tk=heroTopic(p,theme),em=(TOPIC[tk]||{}).e||"📖";
+  let first=p.paras&&p.paras[0]&&p.paras[0][0]?String(p.paras[0][0][0]||""):"";if(first.length>95)first=first.slice(0,92).replace(/\s+\S*$/,"")+"…";
+  return{title:em+" "+p.title,body:first||hook}}
+async function writeNotifCache(){try{if(!("caches"in window))return;const out={days:{}};for(let i=0;i<8;i++){const d=addDays(today(),i);out.days[d]=teaser(d)}out.doneTitle=T.doneTitle;out.doneBody=T.doneBody;out.streakTpl=T.notifStreak;out.freshTpl=T.notifFresh;out.done=Object.keys(S.history).filter(k=>S.history[k].done).sort().slice(-400);const c=await caches.open("croissant-notif");await c.put("./notif.json",new Response(JSON.stringify(out),{headers:{"content-type":"application/json"}}))}catch(e){}}
 const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function b64u(s){const p="=".repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))}

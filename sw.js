@@ -1,5 +1,5 @@
 /* Coffee Lingo (formerly Croissant) service worker: offline app shell + daily reminder notifications */
-const V="croissant-v3.13.0";
+const V="croissant-v3.13.1";
 const SHELL=["./","index.html","i18n.js","topics.js","content.js","content-it.js","content-pt.js","content-de.js","content-fi.js","content-da.js","config.js","manifest.webmanifest","icons/icon.svg","icons/icon-192.png","icons/apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("croissant-v")&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -28,6 +28,8 @@ self.addEventListener("push",e=>{
     try{let data=null;try{data=e.data&&e.data.json()}catch(x){}
       const c=await caches.open("croissant-notif");const m=await c.match("./notif.json");
       if(m){const j=await m.json();const t=j.days&&j.days[dkey(new Date())];if(t){title=t.title;body=t.body}
+        if(j.streakTpl&&j.done){const set=new Set(j.done),d=new Date();d.setDate(d.getDate()-1);let n=0;while(set.has(dkey(d))){n++;d.setDate(d.getDate()-1)}
+          body+="\n"+(n>0?j.streakTpl.replace("{n}",n):j.freshTpl||"")}
         if(j.done&&j.done.includes(dkey(new Date()))){title=j.doneTitle||"Bravo ✓";body=j.doneBody||"🎉"}}
       else if(data&&data.title){title=data.title;body=data.body||body}
     }catch(x){}

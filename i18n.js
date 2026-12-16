@@ -73,7 +73,7 @@ fr:{
  notifSoon:"Les rappels arrivent très bientôt",installFirst:"Installe d'abord l'app sur l'écran d'accueil",notifNA:"Notifications non disponibles ici",notifDenied:"Notifications refusées dans les réglages",
  reminderAt:function(t){return"Rappel chaque jour à "+t.replace(":","h")},notifFail:"Impossible d'activer les rappels",
  teaserTitle:function(t){return"Ta lecture du jour : "+t},quote:function(t){return"« "+t+" »"},
- doneTitle:"Bravo, lecture faite ✓",doneBody:"Envie de réviser tes mots ? Un jeu de 2 minutes t'attend.",
+ notifStreak:"🔥 {n} jours d’affilée, garde ta série !",notifFresh:"☕ Ton café, ta lecture : 5 minutes",doneTitle:"Bravo, lecture faite ✓",doneBody:"Envie de réviser tes mots ? Un jeu de 2 minutes t'attend.",
  language:"Langue",languageSub:"Choisis la langue que tu apprends. Tes mots et ton niveau sont gardés pour chaque langue.",switched:function(n){return"C'est parti en "+n+" !"},
  hooks:{
   animals:["Un petit mystère animal t'attend ce matin. Tes chats seraient jaloux 🐾","Une histoire d'animaux pour bien commencer la journée 🐾","Sais-tu ce que pense vraiment un chat ? Réponse dans ta lecture 🐱"],
@@ -133,7 +133,7 @@ it:{
  notifSoon:"I promemoria arrivano molto presto",installFirst:"Prima installa l'app sulla schermata Home",notifNA:"Notifiche non disponibili qui",notifDenied:"Notifiche rifiutate nelle impostazioni",
  reminderAt:function(t){return"Promemoria ogni giorno alle "+t},notifFail:"Impossibile attivare i promemoria",
  teaserTitle:function(t){return"La tua lettura del giorno: "+t},quote:function(t){return"«"+t+"»"},
- doneTitle:"Brava, lettura fatta ✓",doneBody:"Vuoi ripassare le tue parole? Ti aspetta un gioco di 2 minuti.",
+ notifStreak:"🔥 {n} giorni di fila, non fermarti!",notifFresh:"☕ Un caffè e una lettura: 5 minuti",doneTitle:"Brava, lettura fatta ✓",doneBody:"Vuoi ripassare le tue parole? Ti aspetta un gioco di 2 minuti.",
  language:"Lingua",languageSub:"Scegli la lingua che stai imparando. Parole e livello restano salvati per ogni lingua.",switched:function(n){return"Si parte in "+n+"!"},
  hooks:{
   animals:["Un piccolo mistero animale ti aspetta stamattina. I tuoi gatti sarebbero gelosi 🐾","Una storia di animali per cominciare bene la giornata 🐾","Sai cosa pensa davvero un gatto? La risposta è nella tua lettura 🐱"],
@@ -193,7 +193,7 @@ pt:{
  notifSoon:"Os lembretes chegam muito em breve",installFirst:"Primeiro instale o app na tela inicial",notifNA:"Notificações indisponíveis aqui",notifDenied:"Notificações recusadas nos ajustes",
  reminderAt:function(t){return"Lembrete todo dia às "+t},notifFail:"Não foi possível ativar os lembretes",
  teaserTitle:function(t){return"Sua leitura do dia: "+t},quote:function(t){return"“"+t+"”"},
- doneTitle:"Parabéns, leitura feita ✓",doneBody:"Quer revisar suas palavras? Um jogo de 2 minutos espera por você.",
+ notifStreak:"🔥 {n} dias seguidos, não quebre a sequência!",notifFresh:"☕ Um cafezinho e uma leitura: 5 minutos",doneTitle:"Parabéns, leitura feita ✓",doneBody:"Quer revisar suas palavras? Um jogo de 2 minutos espera por você.",
  language:"Idioma",languageSub:"Escolha o idioma que você está aprendendo. Suas palavras e seu nível ficam salvos para cada idioma.",switched:function(n){return"Vamos lá em "+n+"!"},
  hooks:{
   animals:["Um pequeno mistério animal espera por você hoje. Seus gatos ficariam com ciúmes 🐾","Uma história de bichos para começar bem o dia 🐾","Você sabe o que um gato pensa de verdade? A resposta está na leitura 🐱"],
@@ -253,7 +253,7 @@ de:{
  notifSoon:"Die Erinnerungen kommen sehr bald",installFirst:"Installiere zuerst die App auf dem Home-Bildschirm",notifNA:"Mitteilungen hier nicht verfügbar",notifDenied:"Mitteilungen in den Einstellungen abgelehnt",
  reminderAt:function(t){return"Erinnerung jeden Tag um "+t+" Uhr"},notifFail:"Erinnerungen konnten nicht aktiviert werden",
  teaserTitle:function(t){return"Dein Text des Tages: "+t},quote:function(t){return"„"+t+"“"},
- doneTitle:"Super, Text gelesen ✓",doneBody:"Lust, deine Wörter zu wiederholen? Ein Spiel für 2 Minuten wartet.",
+ notifStreak:"🔥 {n} Tage in Folge, bleib dran!",notifFresh:"☕ Ein Kaffee, ein Text: 5 Minuten",doneTitle:"Super, Text gelesen ✓",doneBody:"Lust, deine Wörter zu wiederholen? Ein Spiel für 2 Minuten wartet.",
  language:"Sprache",languageSub:"Wähle die Sprache, die du lernst. Deine Wörter und dein Niveau bleiben für jede Sprache gespeichert.",switched:function(n){return"Los geht's auf "+n+"!"},
  hooks:{
   animals:["Ein kleines Tier-Rätsel wartet heute Morgen auf dich. Deine Katzen wären eifersüchtig 🐾","Eine Tiergeschichte für einen guten Start in den Tag 🐾","Weißt du, was eine Katze wirklich denkt? Die Antwort steht in deinem Text 🐱"],
@@ -313,7 +313,7 @@ fi:{
  notifSoon:"Muistutukset tulevat pian",installFirst:"Asenna ensin sovellus aloitusnäytölle",notifNA:"Ilmoitukset eivät ole käytettävissä",notifDenied:"Ilmoitukset on estetty asetuksissa",
  reminderAt:function(t){return"Muistutus joka päivä klo "+t.replace(":",".")},notifFail:"Muistutuksia ei voitu ottaa käyttöön",
  teaserTitle:function(t){return"Päivän tekstisi: "+t},quote:function(t){return"”"+t+"”"},
- doneTitle:"Hienoa, luettu ✓",doneBody:"Haluatko kerrata sanojasi? 2 minuutin peli odottaa.",
+ notifStreak:"🔥 {n} päivää putkeen, jatka samaan malliin!",notifFresh:"☕ Kahvi ja lukuhetki: 5 minuuttia",doneTitle:"Hienoa, luettu ✓",doneBody:"Haluatko kerrata sanojasi? 2 minuutin peli odottaa.",
  language:"Kieli",languageSub:"Valitse kieli, jota opiskelet. Sanasi ja tasosi tallentuvat jokaiselle kielelle erikseen.",switched:function(n){return"Aloitetaan: "+n+"!"},
  hooks:{
   animals:["Pieni eläinmysteeri odottaa sinua tänä aamuna. Kissasi olisivat kateellisia 🐾","Eläintarina hyvän päivän aloitukseen 🐾","Tiedätkö, mitä kissa oikeasti ajattelee? Vastaus on tekstissäsi 🐱"],
@@ -373,7 +373,7 @@ da:{
  notifSoon:"Påmindelserne kommer meget snart",installFirst:"Installer først appen på hjemmeskærmen",notifNA:"Notifikationer er ikke tilgængelige her",notifDenied:"Notifikationer er slået fra i indstillingerne",
  reminderAt:function(t){return"Påmindelse hver dag kl. "+t.replace(":",".")},notifFail:"Påmindelserne kunne ikke slås til",
  teaserTitle:function(t){return"Dagens tekst: "+t},quote:function(t){return"„"+t+"“"},
- doneTitle:"Flot, tekst læst ✓",doneBody:"Lyst til at øve dine ord? Et spil på 2 minutter venter.",
+ notifStreak:"🔥 {n} dage i træk, hold stimen i live!",notifFresh:"☕ En kop kaffe og en tekst: 5 minutter",doneTitle:"Flot, tekst læst ✓",doneBody:"Lyst til at øve dine ord? Et spil på 2 minutter venter.",
  language:"Sprog",languageSub:"Vælg det sprog, du lærer. Dine ord og dit niveau gemmes for hvert sprog.",switched:function(n){return"Kom i gang på "+n+"!"},
  hooks:{
   animals:["Et lille dyremysterium venter på dig i morges 🐾","En dyrehistorie til en god start på dagen 🐾","Ved du, hvad en kat virkelig tænker? Svaret står i din tekst 🐱"],
@@ -435,7 +435,7 @@ function UI_EN(L){var n=L.en;return{
  notifSoon:"Reminders are coming very soon",installFirst:"Install the app on your home screen first",notifNA:"Notifications aren't available here",notifDenied:"Notifications are blocked in settings",
  reminderAt:function(t){return"Reminder every day at "+t},notifFail:"Couldn't turn on reminders",
  teaserTitle:function(t){return"Your reading of the day: "+t},quote:function(t){return"“"+t+"”"},
- doneTitle:"Well done, reading finished ✓",doneBody:"Fancy practising your words? A 2-minute game is waiting.",
+ notifStreak:"🔥 {n}-day streak, keep it going!",notifFresh:"☕ A coffee and a story: 5 minutes",doneTitle:"Well done, reading finished ✓",doneBody:"Fancy practising your words? A 2-minute game is waiting.",
  language:"Language",languageSub:"Choose the language you're learning. Your words and level are kept for each language.",switched:function(a){return"Let's go in "+a+"!"},
  uiLang:"App language",uiLangSub:"Menus and buttons in English or in "+n,uiEnglish:"English",
  hooks:{
