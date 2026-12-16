@@ -216,7 +216,7 @@ details.bio .en{color:var(--sub);font-size:14px}
 .m2{background:linear-gradient(140deg,#FF5F7E,#FF9A5A)}
 .m3{background:linear-gradient(140deg,#7C5CFF,#4A9DFF);grid-column:1/-1;min-height:118px;padding-left:76px}.m3 .mi{top:50%;transform:translateY(-50%)}
 .saycard{background:var(--card);border-radius:28px;box-shadow:var(--shadow);padding:22px 20px;text-align:center;width:100%;max-width:440px;margin:0 auto}
-.saycard .what{display:inline-flex;margin-bottom:14px}
+.saycard .what{display:inline-grid;grid-template-columns:1fr 1fr;width:min(240px,100%);margin-bottom:14px}.saycard .what button{padding:0 14px}
 .saycard .tgt{font:600 34px/1.2 var(--serif,Georgia,serif);margin:6px 0 4px;overflow-wrap:anywhere}.saycard .tgt.sen{font-size:22px;line-height:1.35}
 .saycard .tgt .ok{color:var(--good)}.saycard .tgt .miss{color:var(--bad);text-decoration:underline dotted}
 .saycard .tr{color:var(--sub);font-size:16px;margin:0 0 14px}
@@ -854,7 +854,7 @@ function sayScore(target,said){const m=matchWords(target,said),tw=wordsOf(target
   const t=tw[0];let best=0;for(const w of wordsOf(said).concat([wordsOf(said).join("")])){const r=1-lev(t,w)/Math.max(t.length,w.length);best=Math.max(best,r)}return{score:Math.max(m.score,Math.round(best*100)),hit:[best>=.7]}}
 function drawSay(v){const sen=S.play.sayWhat==="sentence"&&v.ex;const tgt=sen?v.ex:v.w;G.sayT=tgt;G.sayBest=G.sayBest||{};
   $("#game").innerHTML=gtop()+`<div class="stage"><div class="saycard slide">
-   ${v.ex?`<span class="seg sm what" id="sayWhat"><button data-what="word" aria-pressed="${!sen}">${T.wordL}</button><button data-what="sentence" aria-pressed="${!!sen}">${T.sentenceL}</button></span>`:""}
+   ${v.ex?`<span class="seg ios what" id="sayWhat" role="group"><button data-what="word" aria-pressed="${!sen}">${T.wordL}</button><button data-what="sentence" aria-pressed="${!!sen}">${T.sentenceL}</button></span>`:""}
    <p class="tgt${sen?" sen":""}" id="sayTgt">${esc(tgt)}</p><p class="tr">${esc(sen?(v.exEn||""):(v.en||""))}</p>
    <button class="btn sm" id="sayListen">${ISPK.replace('width="20" height="20"','width="16" height="16"')} ${T.listen}</button>
    <button class="bigmic" id="sayMic" aria-label="${T.sayIt}"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
