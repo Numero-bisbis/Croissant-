@@ -3,6 +3,8 @@
    - POST /unsubscribe {endpoint}
    - cron every minute: sends an empty push to each subscriber whose local time matches.
      The app's service worker turns it into a notification teasing the day's reading.
+   - POST /backup/save {id, data}  /backup/load {id}  progress backup (one KV key per person, "b:<id>"),
+     written only when the app's data changed, at most every 15 minutes.
    KV budget (free plan: 100k reads, 1k writes/lists per day): all subscriptions live in ONE key ("all"),
    so each cron run is a single read, and a write happens only when a reminder was actually sent. */
 const CORS={"access-control-allow-origin":"*","access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"content-type"};
@@ -29,7 +31,7 @@ function localNow(tz){
 const KEY="all";
 /* the subscription list; migrates once from the old one-key-per-subscriber layout */
 async function loadAll(env){const a=await env.SUBS.get(KEY,"json");if(a)return a;
-  const out={};let cur;do{const l=await env.SUBS.list({cursor:cur});for(const k of l.keys){if(k.name===KEY)continue;const v=await env.SUBS.get(k.name,"json");if(v)out[k.name]=v;await env.SUBS.delete(k.name)}cur=l.list_complete?null:l.cursor}while(cur);
+  const out={};let cur;do{const l=await env.SUBS.list({cursor:cur});for(const k of l.keys){if(k.name===KEY||k.name.startsWith("b:"))continue;const v=await env.SUBS.get(k.name,"json");if(v)out[k.name]=v;await env.SUBS.delete(k.name)}cur=l.list_complete?null:l.cursor}while(cur);
   await env.SUBS.put(KEY,JSON.stringify(out));return out}
 export default{
   async fetch(req,env){
@@ -46,6 +48,13 @@ export default{
       all[id]={sub:{endpoint:sub.endpoint},time,tz,last:old&&old.time===time?old.last:null};
       await env.SUBS.put(KEY,JSON.stringify(all));
       return json({ok:true});
+    }
+    if(url.pathname==="/backup/save"||url.pathname==="/backup/load"){
+      const id=body&&body.id;if(typeof id!=="string"||!/^[A-Za-z0-9_-]{20,64}$/.test(id))return json({error:"id"},400);
+      if(url.pathname==="/backup/load"){const v=await env.SUBS.get("b:"+id);return v?new Response(v,{headers:{"content-type":"application/json",...CORS}}):json({error:"none"},404)}
+      const data=body.data;if(!data||typeof data!=="object")return json({error:"data"},400);
+      const s=JSON.stringify({at:Date.now(),data});if(s.length>900000)return json({error:"too big"},413);
+      await env.SUBS.put("b:"+id,s);return json({ok:true});
     }
     if(url.pathname==="/unsubscribe"){if(body&&body.endpoint){const all=await loadAll(env),id=await sha(body.endpoint);if(all[id]){delete all[id];await env.SUBS.put(KEY,JSON.stringify(all))}}return json({ok:true})}
     return json({error:"not found"},404);

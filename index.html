@@ -359,6 +359,7 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:0;background:var(-
 <section id="v-today" class="view">
   <div class="hdr"><p class="date" id="todayDate"></p><span class="sp"></span><button class="langchip" id="langBtn"></button><button class="iconbtn" id="setBtn" data-ta="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
   <div id="installBanner"></div>
+  <div id="cbCard"></div>
   <h1 class="lt" id="hello"></h1>
   <div id="recap"></div>
   <article class="hero" id="hero"></article>
@@ -475,7 +476,7 @@ const KEY=LANG_CODE==="fr"?"croissant.v2":"croissant.v2."+LANG_CODE;
 function blank(){return{v:2,level:LANG.start||2,profT:0,history:{},vocab:{},pieces:{},hint:false,best:{flash:0,speed:0},play:{mode:"flash",src:["learn"],dir:"fr",n:10},notif:{on:false,time:"08:00"},bannerOff:false}}
 let S=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2)return Object.assign(blank(),s)}catch(e){}
   try{const o=LANG_CODE==="fr"&&JSON.parse(localStorage.getItem("croissant.v1"));if(o&&o.v===1){const n=Object.assign(blank(),o,{v:2});for(const v of Object.values(n.vocab))v.st=v.st||((v.n||0)>=2?"known":"learn");return n}}catch(e){}const b=blank();try{const f=JSON.parse(localStorage.getItem("croissant.v2"));if(f){b.notif=f.notif||b.notif;b.bannerOff=!!f.bannerOff;b.hint=!!f.hint;if(f.topics)b.topics=f.topics.slice()}}catch(e){}return b})();
-function save(){const ks=Object.keys(S.pieces).sort();while(ks.length>45)delete S.pieces[ks.shift()];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}writeNotifCache()}
+function save(){const ks=Object.keys(S.pieces).sort();while(ks.length>45)delete S.pieces[ks.shift()];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}writeNotifCache();if(typeof cbSoon==="function")cbSoon()}
 
 /* ---------- optional Claude platform (when opened as a claude.ai artifact) ---------- */
 const C=window.claude;
@@ -655,6 +656,7 @@ function renderToday(){
   $("#todayDate").textContent=new Intl.DateTimeFormat(UI_LOC,{weekday:"long",day:"numeric",month:"long"}).format(new Date());
   $("#hello").textContent=h<5||h>=18?T.evening:T.hello;
   const oldBar=isStandalone()&&isIOS()&&!S.readdOff&&screen.height>=812&&safeTop()===0;
+  $("#cbCard").innerHTML=cbCardHTML();
   $("#installBanner").innerHTML=oldBar?`<div class="banner">${appIcon(40)}<span><b>${T.readdT}</b>${T.readdS}</span><button class="iconbtn x" id="readdX" aria-label="${T.close}"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`:(!isStandalone()&&!S.bannerOff&&!C)?`<div class="banner">${appIcon(40)}<span><b>${T.installT}</b>${isIOS()?T.installIOS:T.installOther}</span><button class="iconbtn x" id="bannerX" aria-label="${T.close}"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`:"";
   {const rw=recapWeek();$("#recap").innerHTML=rw&&S.recapSeen!==rw&&Object.keys(S.history).length>=2?recapHTML(true):""}
   const p=pieceFor(t)||(SAMPLE?null:fromBundled(pickBundled(t)));
@@ -924,6 +926,7 @@ function openSettings(){
    ${isIOS()&&!isStandalone()?`<p class="note">${T.iosNote}</p>`:""}
    <h3 style="margin-top:26px;font-size:19px">${T.voiceT}</h3>
    <div id="voiceBox">${TTS&&!LANG.nv?`<p class="note" style="margin-top:0">${T.claudeVoice}</p>`:voiceField()}</div>
+   ${cbSettingsHTML()}
    <h3 style="margin-top:26px;font-size:19px">${T.backup}</h3>
    <p class="note" style="margin-top:0">${T.backupNote}</p>
    <div class="srow" style="margin-top:10px"><button class="btn sm" id="expBtn">${T.copyBackup}</button><button class="btn sm" id="impShow">${T.restore}</button></div>
@@ -1043,11 +1046,55 @@ $("#game").addEventListener("click",e=>{
   const qo=e.target.closest(".qo");if(qo&&!qo.disabled){speedAnswer(qo.dataset.o);return}
   if(e.target.closest("#gAgain")){startGame();return}
   const mv=e.target.closest("#gMove");if(mv){for(const k of G.movable)setStatus(k,"known");const n=G.movable.length;mv.remove();toast(T.movedN(n));buzz(15)}});
+/* ---------- online progress backup (Cloudflare KV via the reminder worker) + Face ID passkey to find it again ---------- */
+const CB_OK=!!PUSH_API&&!C,WA=!!(window.PublicKeyCredential&&navigator.credentials);
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function cbId(){let id=lsGet("croissant.bk");if(!id){const a=new Uint8Array(18);crypto.getRandomValues(a);id=btoa(String.fromCharCode(...a)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");lsSet("croissant.bk",id)}return id}
+function cbCollect(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^croissant\./.test(k)&&!/^croissant\.(bk|bkh|bkt|pk)$/.test(k))o[k]=localStorage.getItem(k)}return o}
+const hasProgress=()=>Object.keys(S.history).length>0||Object.keys(S.vocab).length>0;
+var cbTimer=0;
+async function cbSave(now){if(!CB_OK||!hasProgress())return;const data=cbCollect(),s=JSON.stringify(data),hs=cyrb53(s).toString(36);
+  if(hs===lsGet("croissant.bkh"))return;if(!now&&Date.now()-(+lsGet("croissant.bkt")||0)<15*60e3)return;
+  const body=JSON.stringify({id:cbId(),data});
+  try{const r=await fetch(PUSH_API.replace(/\/$/,"")+"/backup/save",{method:"POST",headers:{"content-type":"application/json"},body,keepalive:body.length<60000});if(r.ok){lsSet("croissant.bkh",hs);lsSet("croissant.bkt",String(Date.now()))}}catch(e){}}
+function cbSoon(){clearTimeout(cbTimer);cbTimer=setTimeout(()=>cbSave(false),5000)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)cbSave(true)});
+async function cbLoad(id){const r=await fetch(PUSH_API.replace(/\/$/,"")+"/backup/load",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id})});if(!r.ok)return null;return(await r.json()).data}
+async function cbRestore(id){const d=await cbLoad(id).catch(()=>null);if(!d){toast(T.rsNone);return false}
+  for(const [k,v] of Object.entries(d))if(/^croissant\./.test(k))lsSet(k,v);lsSet("croissant.bk",id);lsSet("croissant.pk","1");
+  try{sessionStorage.setItem("croissant.restored","1")}catch(e){}location.reload();return true}
+const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return a};
+async function pkCreate(){if(!WA)return false;const id=cbId();
+  try{await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:"Coffee Lingo"},user:{id:new TextEncoder().encode(id),name:"Coffee Lingo",displayName:"Coffee Lingo"},
+    pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{residentKey:"required",requireResidentKey:true,userVerification:"preferred"},timeout:120000,attestation:"none"}});
+    lsSet("croissant.pk","1");await cbSave(true);toast(T.cbDone);return true}catch(e){if(e&&e.name!=="NotAllowedError")toast(T.cbErr);return false}}
+async function pkRestore(){if(!WA)return;try{const c=await navigator.credentials.get({publicKey:{challenge:rnd(32),userVerification:"preferred",timeout:120000}});
+  const u=c&&c.response&&c.response.userHandle;if(!u){toast(T.rsNone);return}await cbRestore(new TextDecoder().decode(u))}catch(e){if(e&&e.name!=="NotAllowedError")toast(T.cbErr)}}
+function cbCardHTML(){if(!CB_OK||!WA||lsGet("croissant.pk")||S.cbOff||!hasProgress())return"";
+  return`<div class="banner"><span style="font-size:30px;line-height:1">🛡️</span><span><b>${T.cbCard}</b>${T.cbCardSub}<br><button class="btn sm pri" id="pkGo" style="margin-top:8px">${T.cbBtn}</button></span><button class="iconbtn x" id="cbX" aria-label="${T.close}"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`}
+function cbSettingsHTML(){if(!CB_OK)return"";const t=+lsGet("croissant.bkt");const when=t?new Intl.DateTimeFormat(UI_LOC,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(t)):"–";
+  return`<h3 style="margin-top:26px;font-size:19px">${T.cbT}</h3><p class="note" style="margin-top:0">${lsGet("croissant.pk")?T.cbDone+" · "+T.cbOn+when:T.cbOff}</p>
+   ${WA&&!lsGet("croissant.pk")?`<button class="btn sm pri" id="pkGo" style="margin-top:8px">${T.cbBtn}</button>`:""}
+   <details style="margin-top:10px"><summary class="sub" style="font-size:14px">${T.cbCodeL}</summary><code style="user-select:all;-webkit-user-select:all;font-size:14px;word-break:break-all">${esc(cbId())}</code></details>`}
+function openRestore(){openSheet(`<div class="onb"><div class="onbIc">${appIcon(64)}</div><h3>${T.rsT}</h3><p class="sub">${T.rsSub}</p>
+  ${WA?`<button class="btn pri big" id="pkRs">${T.rsBtn}</button>`:""}
+  <button class="btn big" id="rsFresh" style="margin-top:10px">${T.rsFresh}</button>
+  <details style="margin-top:14px"><summary class="sub" style="font-size:14px">${T.rsCode}</summary><input id="rsCodeIn" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;margin-top:8px" placeholder="${T.cbCodeL}"><button class="btn sm" id="rsCodeGo" style="margin-top:8px">${T.restore}</button></details></div>`)}
+document.addEventListener("click",e=>{
+  if(e.target.closest("#pkGo")){pkCreate().then(ok=>{if(ok){if(tab==="today")renderToday();if($("#sheet").classList.contains("on")&&$("#pkGo")==null)return}})}
+  else if(e.target.closest("#cbX")){S.cbOff=true;save();renderToday()}
+  else if(e.target.closest("#pkRs"))pkRestore();
+  else if(e.target.closest("#rsFresh")){closeSheet();setTimeout(openTopics,300)}
+  else if(e.target.closest("#rsCodeGo")){const v=($("#rsCodeIn").value||"").trim();if(/^[A-Za-z0-9_-]{20,64}$/.test(v))cbRestore(v);else toast(T.rsNone)}});
+try{if(sessionStorage.getItem("croissant.restored")){sessionStorage.removeItem("croissant.restored");setTimeout(()=>toast(T.rsOk),400)}}catch(e){}
+
 sampleReady.then(()=>{if(tab==="today"&&!$("#v-today").hidden)renderToday()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&recog&&recog.finish)recog.finish("aborted");if(!document.hidden&&tab==="today"&&!$("#v-today").hidden)renderToday()});
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!C){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 if(location.hash==="#words")setTab("words");else if(location.hash==="#play")setTab("play");else renderToday();
-if(!S.topics&&!S.topicsAsked&&!Object.keys(S.history).length&&!Object.keys(S.vocab).length)setTimeout(openTopics,350);
+
+const freshInstall=!S.topics&&!S.topicsAsked&&!Object.keys(S.history).length&&!Object.keys(S.vocab).length&&!Object.keys(localStorage).some(k=>/^croissant\.v2/.test(k)&&k!==KEY);
+if(freshInstall)setTimeout(CB_OK?openRestore:openTopics,350);
 writeNotifCache();
 try{if(sessionStorage.getItem("croissant.reopen")){sessionStorage.removeItem("croissant.reopen");setTimeout(openSettings,250)}}catch(e){}
 try{if(sessionStorage.getItem("croissant.switched")){sessionStorage.removeItem("croissant.switched");setTimeout(()=>toast(T.switched(LANG.name)),300)}}catch(e){}
