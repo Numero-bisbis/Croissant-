@@ -124,7 +124,7 @@ h2.sec .more{margin-left:auto;font:600 15px var(--sans);color:var(--acc);letter-
 .banner{display:flex;gap:12px;align-items:center;background:var(--hl);border-radius:18px;padding:12px 14px;margin:0 0 16px;font-size:14px}
 .banner b{display:block;font-size:15px}
 .banner .x{margin-left:auto;flex:none}
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,calc(env(safe-area-inset-bottom) - 12px));z-index:30;display:flex;gap:4px;padding:6px;border-radius:30px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 10px 30px rgba(0,0,0,.14),inset 0 0 0 .5px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));width:min(360px,calc(100% - 32px))}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:max(8px,calc(env(safe-area-inset-bottom) - 16px));z-index:30;display:flex;gap:4px;padding:6px;border-radius:30px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 10px 30px rgba(0,0,0,.14),inset 0 0 0 .5px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));width:min(360px,calc(100% - 32px))}
 .tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:600;color:var(--sub);min-height:52px;justify-content:center;border-radius:24px;transition:background .2s,color .2s}
 .tabs button svg{width:25px;height:25px}
 .tabs button[aria-current=page]{color:var(--acc);background:var(--fill)}
@@ -351,10 +351,14 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:0;background:var(-
 .tabs .glide{background:var(--fill);box-shadow:none}
 .gl-hide{background:transparent!important;box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){.seg button:active,.tabs button:active{transform:none}}
+
+/* iPhone home-screen app: scroll inside a fixed full-screen container, so iOS can't shift the fixed tab bar while scrolling */
+@media (display-mode:standalone){html,body{height:100%;overflow:hidden;overscroll-behavior:none}#scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}}
 </style>
 </head>
 <body>
 <div class="sbar" aria-hidden="true"></div>
+<div id="scroller">
 
 <section id="v-today" class="view">
   <div class="hdr"><p class="date" id="todayDate"></p><span class="sp"></span><button class="langchip" id="langBtn"></button><button class="iconbtn" id="setBtn" data-ta="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
@@ -408,6 +412,7 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:0;background:var(-
   <button class="btn brand wide" id="playBtn" data-t="go"></button>
   <div class="best" id="best"></div>
 </section>
+</div>
 
 <nav class="tabs" id="tabs">
   <button data-tab="today" aria-current="page"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.3" fill="currentColor"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span data-t="today"></span></button>
@@ -618,7 +623,7 @@ async function enableNotif(on){
 
 /* ---------- navigation ---------- */
 let tab="today";
-function show(v){for(const id of["today","read","words","play","progress"])$("#v-"+id).hidden=id!==v;$("#tabs").hidden=v==="read";if(v!=="read")stopReading();window.scrollTo(0,0)}
+function show(v){for(const id of["today","read","words","play","progress"])$("#v-"+id).hidden=id!==v;$("#tabs").hidden=v==="read";if(v!=="read")stopReading();window.scrollTo(0,0);$("#scroller").scrollTop=0}
 function setTab(t){tab=t;for(const b of document.querySelectorAll("#tabs button")){if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}show(t);renderAll()}
 function renderAll(){if(tab==="today")renderToday();else if(tab==="words")renderWords();else if(tab==="play")renderPlay();else if(tab==="progress")renderProgress()}
 const vocabList=st=>Object.values(S.vocab).filter(v=>!v.del&&(!st||(v.st||"learn")===st));
@@ -744,7 +749,7 @@ function rate(r){const d=cur.d,h=S.history[d];if(!h)return;
 let prefetching=false;
 async function prefetch(){const t=addDays(today(),1);if(prefetching||!SAMPLE)return;const c=S.pieces[t];if(c&&!(c.pre&&c.level!==S.level))return;
   prefetching=true;try{const p=await generate(t,S.level);p.pre=true;S.pieces[t]=p;save();pushPiece(t,p)}catch(e){}prefetching=false}
-function onScroll(){if($("#v-read").hidden)return;const h=document.documentElement;const p=h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight);$("#prog").style.width=(p*100).toFixed(1)+"%"}
+function onScroll(){if($("#v-read").hidden)return;const sc=$("#scroller"),h=sc.scrollHeight>sc.clientHeight+1?sc:document.documentElement;const p=h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight);$("#prog").style.width=(p*100).toFixed(1)+"%"}
 
 /* ---------- word sheet ---------- */
 function openSheet(html){$("#sheetBody").innerHTML=html;$("#scrim").classList.add("on");$("#sheet").classList.add("on")}
@@ -968,7 +973,7 @@ $("#v-today").addEventListener("click",e=>{
 $("#v-progress").addEventListener("click",e=>{const c=e.target.closest("[data-catch]");if(c)startDay(c.dataset.catch)});
 $("#backBtn").addEventListener("click",()=>{if(genCtl){try{genCtl.abort()}catch(e){}}closeSheet();setTab("today")});
 $("#listenBtn").addEventListener("click",listenAll);
-addEventListener("scroll",onScroll,{passive:true});
+addEventListener("scroll",onScroll,{passive:true});$("#scroller").addEventListener("scroll",onScroll,{passive:true});
 $("#readBody").addEventListener("click",e=>{
   const w=e.target.closest(".text .w");if(w){onWord(w);return}
   const o=e.target.closest(".opt");if(o&&!o.disabled){const card=o.closest(".q"),q=cur.p.qs[+card.dataset.q],j=+o.dataset.j;for(const b of card.querySelectorAll(".opt")){b.disabled=true;if(+b.dataset.j===q.a)b.classList.add("right")}if(j!==q.a){o.classList.add("wrong");buzz([10,40,10])}else buzz(12);return}
