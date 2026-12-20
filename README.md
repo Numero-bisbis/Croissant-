@@ -17,7 +17,7 @@ Everything is stored on the device (with a copy/restore backup in Réglages).
 | `index.html` | The whole app |
 | `i18n.js` | Languages (French, Italian, Brazilian Portuguese, German, Finnish, Danish): interface text, voices and settings. |
 | `content.js` | French reading library, common-word glossary, songs and artist bios. Add new readings to `PIECES`. |
-| `content-it.js`, `content-pt.js`, `content-de.js`, `content-fi.js`, `content-da.js` | The same for Italian, Portuguese, German, Finnish and Danish (beginner). |
+| `content-it.js`, `content-pt.js`, `content-de.js`, `content-fi.js`, `content-da.js`, `content-eu.js` | The same for Italian, Portuguese, German, Finnish, Danish (beginner) and Basque (true beginner, interface in English by default). |
 | `config.js` | Reminder service URL and public key (written automatically by the deploy workflow) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline support, home-screen install, notifications |
 | `push-worker/` | Small Cloudflare Worker that sends the daily reminder |
