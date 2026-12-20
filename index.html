@@ -519,7 +519,7 @@ function voiceScore(v){let s=0;if(LANG.voiceMain.test(v.lang))s+=6;else if(VPRE.
 function frVoices(){try{const all=speechSynthesis.getVoices().filter(v=>VPRE.test(v.lang)),ok=all.filter(v=>!NOVELTY.test(v.name));return (ok.length?ok:all).sort((a,b)=>voiceScore(b)-voiceScore(a))}catch(e){return[]}}
 function pickVoice(){const vs=frVoices();frVoice=(S.voice&&vs.find(v=>v.name===S.voice))||vs[0]||null}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-function synthSpeak(text,onEnd){try{const ss=window.speechSynthesis;if(!ss)return false;ss.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=LANG.loc;if(frVoice)u.voice=frVoice;u.rate=S.rate||.88;u.pitch=1;if(onEnd)u.onend=u.onerror=onEnd;ss.speak(u);return true}catch(e){return false}}
+function synthSpeak(text,onEnd){try{const ss=window.speechSynthesis;if(!ss)return false;if(LANG.strictVoice&&!frVoice)return false;ss.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=LANG.loc;if(frVoice)u.voice=frVoice;u.rate=S.rate||.88;u.pitch=1;if(onEnd)u.onend=u.onerror=onEnd;ss.speak(u);return true}catch(e){return false}}
 /* Human voice: clips recorded ahead of time with a neural voice (tools/make-voices.py), served from audio/<voice>/.
    clipKey must match tools/audio-list.js. Anything without a clip falls back to the device voice. */
 const cyrb53=(str,seed=0)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}

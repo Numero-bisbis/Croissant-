@@ -25,6 +25,13 @@ def main():
         for key, text in v["items"]:
             if not os.path.exists(os.path.join(d, key + ".mp3")):
                 todo.append((v["voice"], d, key, text))
+    # take the languages in turn, so one slow voice (Danish) never holds up a new language's first clips
+    by = {}
+    for t in todo: by.setdefault(t[0], []).append(t)
+    queues = sorted(by.values(), key=len); todo = []
+    while any(queues):
+        for q in queues:
+            if q: todo.append(q.pop(0))
     left = max(0, len(todo) - mx); todo = todo[:mx]
     print(f"recording {len(todo)} clips, {left} more after this run", flush=True)
     done = [0]; failed = [0]; streak = [0]
