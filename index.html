@@ -29,7 +29,7 @@
 --brand:linear-gradient(135deg,#FFC94D 0%,#FF9A3C 55%,#FF6B2C 100%)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 var(--sans);overflow-x:clip;letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;-webkit-user-select:none;user-select:none}
@@ -354,7 +354,7 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:0;background:var(-
 @media (prefers-reduced-motion:reduce){.seg button:active,.tabs button:active{transform:none}}
 
 /* iPhone home-screen app: scroll inside a fixed full-screen container, so iOS can't shift the fixed tab bar while scrolling */
-@media (display-mode:standalone){html,body{height:100%;overflow:hidden;overscroll-behavior:none}#scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}}
+@media (display-mode:standalone){html,body{height:100%;overflow:hidden;overscroll-behavior:none}#scroller{position:fixed;top:0;left:0;right:0;height:100lvh;min-height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;background:var(--bg)}}
 </style>
 </head>
 <body>
