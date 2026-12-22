@@ -26,7 +26,8 @@ jobs:
       - name: Check the scripts
         run: for f in *.js; do node --check "$f"; done
       - name: Build
-        run: tools/build-test.sh "TEST${PR:+ #$PR}"
+        run: |
+          tools/build-test.sh "TEST${PR:+ #$PR}"
       - name: Publish
         working-directory: test-site
         run: |
