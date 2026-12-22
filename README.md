@@ -33,3 +33,10 @@ Everything is stored on the device (with a copy/restore backup in Réglages).
 3. Run the **Deploy the reminder service** workflow. It creates the storage, generates the notification keys, deploys the worker and updates `config.js`.
 
 On iPhone, notifications work once the app is added to the Home Screen (iOS 16.4+).
+
+## Test version
+Every pull request is published to a separate test address (`coffee-lingo-test` on Cloudflare) by `.github/workflows/test-site.yml`, so it can be tried on a phone before merging to `main`.
+
+- A purple label shows which pull request is on it. There is one address: the latest pull request to change wins.
+- To put another pull request or `main` back on it, re-run or start the **Publish the test version** workflow in the Actions tab.
+- Progress is separate from the live app. Reminders and online backup are switched off.

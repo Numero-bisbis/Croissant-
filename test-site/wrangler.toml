@@ -1,0 +1,7 @@
+name = "coffee-lingo-test"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
