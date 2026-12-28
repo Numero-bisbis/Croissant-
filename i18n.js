@@ -1,7 +1,7 @@
 /* Croissant languages: interface text and language settings. Content for each language lives in its own content file. */
 var LANGS={
  fr:{nv:"fr-FR-DeniseNeural",name:"Français",flag:"🇫🇷",en:"French",loc:"fr-FR",file:"content.js",wiki:"fr",wr:"fren",ab:"FR",
-  elide:/^(l|d|j|m|n|s|t|c|qu|jusqu|lorsqu|puisqu)'(.+)$/,caps:false,
+  elide:/^(l|d|j|m|n|s|t|c|qu|jusqu|lorsqu|puisqu)'(.+)$/,caps:false,lvs:[0,1,2,3,4,5,6],
   voiceMain:/^fr[-_]FR/i,voiceSoft:/Audrey|Am[ée]lie|Aur[ée]lie|Marie|Virginie|Denise|Vivienne|Eloise|Brigitte|Hortense|Julie|C[ée]line|Google/i,voiceOk:/Thomas|Henri|R[ée]my|Paul/i,premium:"Audrey (Premium)"},
  it:{nv:"it-IT-ElsaNeural",name:"Italiano",flag:"🇮🇹",en:"Italian",loc:"it-IT",file:"content-it.js",wiki:"it",wr:"iten",ab:"IT",
   elide:/^(l|d|un|dell|all|dall|nell|sull|c|quest|quell|bell|sant|tutt|com|dov|anch|senz|m|t|s|v|n)'(.+)$/,caps:false,
