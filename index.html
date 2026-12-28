@@ -439,7 +439,11 @@ const VAPID_PUBLIC=(window.CROISSANT_CONFIG||{}).vapidPublic||"";
 const THEMES={music:{fr:T.themes.music,g:"linear-gradient(140deg,#FF5F7E,#FF9A5A)",s:"rgba(255,95,126,.55)",c:"#FF5F7E"},food:{fr:T.themes.food,g:"linear-gradient(140deg,#FFC24A,#FF6B2C)",s:"rgba(255,122,47,.55)",c:"#FF8A2F"},fashion:{fr:T.themes.fashion,g:"linear-gradient(140deg,#FF7EB3,#FF9F8B)",s:"rgba(255,126,179,.55)",c:"#FF7EB3"},culture:{fr:T.themes.culture,g:"linear-gradient(140deg,#3E7BFA,#3CC8F5)",s:"rgba(62,123,250,.5)",c:"#3E7BFA"},animals:{fr:T.themes.animals,g:"linear-gradient(140deg,#1FB57A,#8FD94E)",s:"rgba(31,181,122,.5)",c:"#1FB57A"},interior:{fr:T.themes.interior,g:"linear-gradient(140deg,#D9774E,#F2BE62)",s:"rgba(217,119,78,.5)",c:"#D9774E"}};
 const TKEYS=["animals","food","music","interior","culture","fashion"];
 const KINDS=T.kinds;
-const LEVELS=LANG.levels||[null,"A2","A2+","A2–B1","B1","B1+"];
+/* Level numbers are stored in saved progress and history, so they are never renumbered: 1-5 is the original range,
+   0 (easier) and 6 (harder) exist only for languages that have texts there (LANG.lvs in i18n.js). 0 is a real level: never test a level with || */
+const LEVELS=LANG.levels||["A1","A2","A2+","A2–B1","B1","B1+","B2"];
+const LVS=LANG.lvs||[1,2,3,4,5];
+const clampLv=l=>clamp(l,LVS[0],LVS[LVS.length-1]);
 const HOOKS=T.hooks;
 const parseG=s=>{const o={};for(const kv of s.split("|")){const i=kv.indexOf("=");if(i>0)o[kv.slice(0,i).toLowerCase()]=kv.slice(i+1)}return o};
 const COMMON=parseG(COMMON_STR);
@@ -498,7 +502,7 @@ function pushPiece(d,p){if(!db)return;queue(()=>db.doc(base()+"/lists/pieces/"+d
 if(C)(async()=>{try{
   const[u,d]=await Promise.all([use("user"),use("db")]);if(!u||!d)return;const id=await u.id();if(!id)return;uid=id;db=d;
   const snap=await db.doc(base()+"/profile").get();
-  if(snap.exists){const r=snap.data();let h={};try{h=JSON.parse(r.history||"{}")}catch(e){}for(const k in h){const l=S.history[k];if(!l||(h[k].t||0)>(l.t||0))S.history[k]=h[k]}if((r.profT||0)>(S.profT||0)){S.level=clamp(r.level|0||2,1,5);S.profT=r.profT}}
+  if(snap.exists){const r=snap.data();let h={};try{h=JSON.parse(r.history||"{}")}catch(e){}for(const k in h){const l=S.history[k];if(!l||(h[k].t||0)>(l.t||0))S.history[k]=h[k]}if((r.profT||0)>(S.profT||0)){S.level=clampLv(r.level==null?2:r.level|0);S.profT=r.profT}}
   save();pushProfile();renderAll();
   db.collection(base()+"/lists/vocab").onSnapshot(qs=>{let ch=false;const seen=new Set();
     for(const doc of qs.docs){const r=doc.data();if(!r||!r.k)continue;seen.add(r.k);const l=S.vocab[r.k];if(!l||(r.t||0)>(l.t||0)){S.vocab[r.k]=Object.assign({st:"learn"},r);ch=true}}
@@ -594,19 +598,19 @@ function swapText(d){
   if(next)assignBundled(d,next);else S.pieces[d]=c;
   return next}
 function setLevel(l,d){
-  S.level=clamp(l,1,5);S.profT=Date.now();const t=today(),h=S.history[t];if(h)h.base=null;
+  S.level=clampLv(l);S.profT=Date.now();const t=today(),h=S.history[t];if(h)h.base=null;
   if(d!==t&&!isFinished(t,pieceFor(t)))swapText(t);
   const before=(S.pieces[d]||{}).ref,b=swapText(d);save();pushProfile();buzz(6);
   for(const x of document.querySelectorAll("#levelCard [data-lv],#sheet [data-lv]"))x.setAttribute("aria-pressed",+x.dataset.lv===S.level);
   if(!$("#v-read").hidden){if(SAMPLE){if(d===t&&regenDay===d){stopReading();startToday()}}else if(b&&b.id!==before){stopReading();openReader(fromBundled(b),d)}}
   else if(tab==="today")renderToday();
   if(b)toast(b.lv===S.level?LEVELS[b.lv]+" · "+b.t:T.levelNear(LEVELS[S.level]))}
-const levelPick=(sel,d)=>`<div class="lvpick"><div class="seg ios lvseg" role="group" aria-label="${T.level}" data-lvday="${d}">${[1,2,3,4,5].map(i=>`<button data-lv="${i}" aria-pressed="${i===sel}">${LEVELS[i]}</button>`).join("")}</div><div class="lvcap" aria-hidden="true"><span>${T.easier}</span><span>${T.harder}</span></div></div>`;
+const levelPick=(sel,d)=>`<div class="lvpick"><div class="seg ios lvseg" role="group" aria-label="${T.level}" data-lvday="${d}">${LVS.map(i=>`<button data-lv="${i}" aria-pressed="${i===sel}">${LEVELS[i]}</button>`).join("")}</div><div class="lvcap" aria-hidden="true"><span>${T.easier}</span><span>${T.harder}</span></div></div>`;
 function songFor(p,d){const list=SONGS.filter(s=>s[3]===p.theme);const L=list.length?list:SONGS;return L[Math.floor(dayNum(d)/6)%L.length]}
 const wordsIn=p=>p.paras.flat().reduce((n,s)=>n+s[0].split(/\s+/).length,0);
 const minutesFor=p=>Math.max(4,Math.round(wordsIn(p)/45)+3);
 
-const LDESC={1:"CEFR A2 (easy): present tense and the main past tense, very common words, short sentences of 6-12 words",2:"CEFR A2+ : present, past tenses, near future; everyday vocabulary with 8-12 new words",3:"between A2 and B1: contrasting past tenses, common pronouns, relative clauses, more varied vocabulary",4:"CEFR B1: all main tenses including future and conditional, richer vocabulary and a few idioms",5:"CEFR B1+: longer sentences, subjunctive in common expressions, idioms, nuanced vocabulary"};
+const LDESC={0:"CEFR A1: present tense only, the most common words, very short sentences of 4-8 words",1:"CEFR A2 (easy): present tense and the main past tense, very common words, short sentences of 6-12 words",2:"CEFR A2+ : present, past tenses, near future; everyday vocabulary with 8-12 new words",3:"between A2 and B1: contrasting past tenses, common pronouns, relative clauses, more varied vocabulary",4:"CEFR B1: all main tenses including future and conditional, richer vocabulary and a few idioms",5:"CEFR B1+: longer sentences, subjunctive in common expressions, idioms, nuanced vocabulary",6:"CEFR B2: complex sentences, full range of tenses and subjunctive, abstract ideas, idioms and precise vocabulary"};
 const KDESC={histoire:"a short story (fiction, warm and a little witty; animal stories may feature two house cats)",article:"a short informative article that teaches something true and interesting",pensée:"a short 'thought of the day': a gentle reflection starting from a concrete detail"};
 function parseJSON(t){const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("no json");return JSON.parse(t.slice(a,b+1))}
 function normalize(j,d,level,theme,kind){
@@ -620,7 +624,7 @@ async function generate(d,level,onP,signal){
   const theme=dayTheme(d),kind=["histoire","article","pensée","article"][dayNum(d)%4];
   const recent=Object.values(S.history).map(h=>h.title).filter(Boolean).slice(-25);
   const learning=Object.values(S.vocab).filter(v=>!v.del&&v.st!=="known").sort((a,b)=>(a.t||0)-(b.t||0)).slice(0,5).map(v=>v.w);
-  const words={1:"170-210",2:"210-250",3:"240-280",4:"270-320",5:"300-350"}[level];
+  const words={0:"100-130",1:"170-210",2:"210-250",3:"240-280",4:"270-320",5:"300-350",6:"350-400"}[level];
   const prompt=`You write the daily ${LANG.en} reading for one adult learner who reads for about 10 minutes each morning.
 Her level: ${LANG.levels?"CEFR "+LEVELS[level]+(level<=2?" (beginner: very short simple sentences, present tense, the most common everyday and travel words)":""):LDESC[level]}.
 Her interests: music, food, fashion, culture of ${LANG.en}-speaking countries, animals, interior design. She has two cats.
@@ -708,7 +712,7 @@ function renderToday(){
   hero.innerHTML=`   <span class="glasschip">${TOPIC[tk]?esc(topicLabel(tk)):th.fr} · ${p?esc(KINDS[p.kind]||T.reading):T.readingOfDay}</span>
    <h2>${p?esc(p.title):allRead?T.allReadT:T.heroGen}</h2>
    ${first&&!done?`<p class="tease">${esc(first)}</p>`:allRead?`<p class="tease">${T.allReadS}</p>`:""}
-   <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${p?minutesFor(p):8} min</span><span><span class="bars">${[1,2,3,4,5].map(i=>`<i class="${i<=lv?"on":""}" style="height:${4+i*2}px"></i>`).join("")}</span>${LEVELS[lv]}</span></div>
+   <div class="meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${p?minutesFor(p):8} min</span><span><span class="bars">${LVS.map((v,i)=>`<i class="${v<=lv?"on":""}" style="height:${4+(i+1)*10/LVS.length}px"></i>`).join("")}</span>${LEVELS[lv]}</span></div>
    ${done?`<span class="done"><span style="width:20px;height:20px;display:inline-grid">${ICK}</span>${T.doneToday}</span>`:""}
    <button class="btn go" id="startBtn"${allRead&&!done?" hidden":""}>${done?T.reread:T.start}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`;
   const days=[0,1,2,3,4,5,6].map(i=>new Intl.DateTimeFormat(UI_LOC,{weekday:"narrow"}).format(new Date(2024,0,1+i)).toUpperCase()),dow=(new Date().getDay()+6)%7;
@@ -786,7 +790,7 @@ async function loadWikiPhoto(title,ini){const a=$("#avatar");if(!a)return;a.text
   try{const r=await fetch("https://"+LANG.wiki+".wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title));const j=await r.json();const src=j&&j.thumbnail&&j.thumbnail.source;if(src&&/^https:\/\//.test(src)&&$("#avatar")===a){const im=new Image();im.alt="";im.referrerPolicy="no-referrer";im.onload=()=>{a.textContent="";a.appendChild(im)};im.src=src}}catch(e){}}
 function rateMsg(r){return T.rateMsg[r](LEVELS[S.level])}
 function rate(r){const d=cur.d,h=S.history[d];if(!h)return;
-  if(d===today()){if(h.base==null)h.base=S.level;S.level=clamp(h.base+{easy:1,right:0,hard:-1}[r],1,5);S.profT=Date.now()}
+  if(d===today()){if(h.base==null)h.base=S.level;S.level=clampLv(h.base+{easy:1,right:0,hard:-1}[r]);S.profT=Date.now()}
   const first=!h.done;h.rating=r;h.done=true;h.t=Date.now();if(first&&d<today()){h.caught=true;setTimeout(()=>toast(T.caughtToast(streak())),400)}save();pushProfile();buzz(15);
   for(const b of document.querySelectorAll("#rate button"))b.setAttribute("aria-pressed",b.dataset.r===r);
   $("#rmsg").textContent=rateMsg(r);if(first&&d===today())confetti();prefetch()}
@@ -1069,7 +1073,7 @@ $("#sheet").addEventListener("click",async e=>{
   if(e.target.closest("#nSw")){const sw=$("#nSw"),want=sw.getAttribute("aria-checked")!=="true";sw.setAttribute("aria-checked",want);const ok=await enableNotif(want);if(!ok)sw.setAttribute("aria-checked",String(!!S.notif.on));return}
   if(e.target.closest("#expBtn")){const data=JSON.stringify({croissant:2,level:S.level,history:S.history,vocab:S.vocab,best:S.best});try{await navigator.clipboard.writeText(data);toast(T.backupCopied)}catch(err){$("#impBox").hidden=false;$("#impTxt").value=data;$("#impTxt").select();toast(T.copyBelow)}return}
   if(e.target.closest("#impShow")){$("#impBox").hidden=false;return}
-  if(e.target.closest("#impBtn")){try{const j=JSON.parse($("#impTxt").value);if(j.croissant!==2||!j.vocab)throw 0;for(const[k,v]of Object.entries(j.vocab)){const l=S.vocab[k];if(!l||(v.t||0)>(l.t||0))S.vocab[k]=v}Object.assign(S.history,j.history||{});if(j.level)S.level=clamp(j.level,1,5);save();closeSheet();renderAll();toast(T.restored)}catch(err){toast(T.invalidBackup)}return}});
+  if(e.target.closest("#impBtn")){try{const j=JSON.parse($("#impTxt").value);if(j.croissant!==2||!j.vocab)throw 0;for(const[k,v]of Object.entries(j.vocab)){const l=S.vocab[k];if(!l||(v.t||0)>(l.t||0))S.vocab[k]=v}Object.assign(S.history,j.history||{});if(j.level!=null)S.level=clampLv(+j.level||0);save();closeSheet();renderAll();toast(T.restored)}catch(err){toast(T.invalidBackup)}return}});
 $("#sheet").addEventListener("change",async e=>{if(e.target.id==="vSel"){S.voice=e.target.value;save();pickVoice();synthSpeak(T.voicePhrase);return}if(e.target.id==="nTime"){S.notif.time=e.target.value||"08:00";save();if(S.notif.on)await enableNotif(true)}});
 let sy=null;$("#sheet").addEventListener("touchstart",e=>{sy=e.touches[0].clientY},{passive:true});$("#sheet").addEventListener("touchend",e=>{if(sy!=null&&e.changedTouches[0].clientY-sy>80&&$("#sheet").scrollTop<=0)closeSheet();sy=null},{passive:true});
 document.addEventListener("keydown",e=>{

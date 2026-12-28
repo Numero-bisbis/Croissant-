@@ -41,6 +41,6 @@ A ten-minute daily reading in a new language: tap words for their meaning, revie
 - Test once as a new user and once with existing saved progress
 
 ## Content
-- Readings have a level from 1 to 5 (`lv`). Copy the shape of an existing reading.
+- Readings have a level (`lv`) from 1 to 5. Languages with `lvs` in `LANGS` also have 0 (A1) and 6 (B2). Never renumber levels: saved progress stores them. Copy the shape of an existing reading.
 - Text must be original, factually accurate and natural to a native speaker.
 - Never include song lyrics.
