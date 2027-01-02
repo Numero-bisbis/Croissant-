@@ -19,7 +19,7 @@ var LANGS={
   elide:null,caps:false,levels:[null,"A1","A1+","A2","A2+","B1"],start:1,
   voiceMain:/^da[-_]DK/i,voiceSoft:/Sara|Christel|Google/i,voiceOk:/Magnus|Jeppe/i,premium:"Sara (Premium)"},
  eu:{nv:"eu-ES-AinhoaNeural",name:"Euskara",flag:"<svg class=\"ikur\" viewBox=\"0 0 28 20\" aria-hidden=\"true\"><rect width=\"28\" height=\"20\" rx=\"3\" fill=\"#D52B1E\"/><path d=\"M0 0 28 20M28 0 0 20\" stroke=\"#009B48\" stroke-width=\"3.2\"/><path d=\"M14 0v20M0 10h28\" stroke=\"#fff\" stroke-width=\"3.2\"/></svg>",en:"Basque",loc:"eu-ES",file:"content-eu.js",wiki:"eu",wr:"",ab:"EU",
-  elide:null,caps:false,levels:[null,"A0","A1","A1+","A2","A2+"],start:1,uiDefault:"en",
+  elide:null,caps:false,levels:[null,"A0","A1","A1+","A2","A2+"],start:1,uiDefault:"en",strictVoice:true,
   voiceMain:/^eu[-_]ES/i,voiceSoft:/Ainhoa|Miren|Google/i,voiceOk:/Ander/i,premium:""}
 };
 var LANG_CODE=(function(){try{var l=localStorage.getItem("croissant.lang");return LANGS[l]?l:"fr"}catch(e){return"fr"}})();
